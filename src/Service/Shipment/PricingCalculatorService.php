@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Shipment;
 
-use App\Service\InPostApiClient;
+use App\Domain\Courier\InPost\Service\InPostApiClient;
 use App\Service\CourierServiceRegistry;
 use App\Repository\CourierServiceRepository;
 

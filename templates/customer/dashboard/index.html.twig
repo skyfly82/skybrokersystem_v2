@@ -1,0 +1,550 @@
+{% extends 'customer/layout/base.html.twig' %}
+
+{% block title %}Dashboard - SkyBroker{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+{% block mobile_title %}Dashboard{% endblock %}
+
+{% block breadcrumb %}
+    <li>
+        <div class="flex items-center">
+            <a href="{{ path('customer_dashboard') }}"
+               class="text-gray-400 hover:text-gray-500">
+                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+                </svg>
+                <span class="sr-only">Home</span>
+            </a>
+        </div>
+    </li>
+    <li>
+        <div class="flex items-center">
+            <svg class="h-5 w-5 text-gray-300 mx-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 111.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+            </svg>
+            <span class="text-gray-500 text-sm font-medium">Dashboard</span>
+        </div>
+    </li>
+{% endblock %}
+
+{% block content %}
+    <!-- Welcome section -->
+    <div class="mb-8">
+        <div class="md:flex md:items-center md:justify-between">
+            <div class="min-w-0 flex-1">
+                <h1 class="text-2xl font-bold leading-7 text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">
+                    Welcome back, {{ app.user.customer.name }}!
+                </h1>
+                <div class="mt-1 flex flex-col sm:mt-0 sm:flex-row sm:flex-wrap sm:space-x-6">
+                    <div class="mt-2 flex items-center text-sm text-gray-500">
+                        <svg class="mr-1.5 h-5 w-5 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
+                        </svg>
+                        Last login: {{ app.user.lastLoginAt ? app.user.lastLoginAt|date('M d, Y g:i A') : 'First time' }}
+                    </div>
+                    <div class="mt-2 flex items-center text-sm text-gray-500">
+                        <svg class="mr-1.5 h-5 w-5 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        </svg>
+                        Account Status: Active
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 flex md:ml-4 md:mt-0">
+                <a href="{{ path('customer_shipment_wizard_start') }}"
+                   class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                    <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+                    </svg>
+                    Create Shipment
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats overview -->
+    {% include 'customer/dashboard/widgets/stats.html.twig' %}
+
+    <!-- Main content grid -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <!-- Left column - Main content -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Recent shipments -->
+            {% include 'customer/dashboard/widgets/recent_shipments.html.twig' %}
+
+            <!-- Quick actions -->
+            {% include 'customer/dashboard/widgets/quick_actions.html.twig' %}
+        </div>
+
+        <!-- Right column - Sidebar widgets -->
+        <div class="space-y-6">
+            <!-- Account balance -->
+            {% include 'customer/dashboard/widgets/account_balance.html.twig' %}
+
+            <!-- Notifications -->
+            {% include 'customer/dashboard/widgets/notifications.html.twig' %}
+
+            <!-- Support -->
+            {% include 'customer/dashboard/widgets/support.html.twig' %}
+        </div>
+    </div>
+
+    <!-- Performance Chart Section -->
+    <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Shipment Trends Chart -->
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">Shipment Trends</h3>
+                    <div class="flex space-x-2">
+                        <button class="px-3 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200"
+                                onclick="changeChartPeriod('trends', '7d')">7D</button>
+                        <button class="px-3 py-1 text-xs font-medium bg-indigo-100 text-indigo-700 rounded-full"
+                                onclick="changeChartPeriod('trends', '30d')">30D</button>
+                        <button class="px-3 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200"
+                                onclick="changeChartPeriod('trends', '90d')">90D</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="trendsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Distribution Chart -->
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">Shipment Status</h3>
+                    <div class="text-sm text-gray-500">Last 30 days</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Overview Chart -->
+    <div class="mt-6">
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">Financial Overview</h3>
+                    <div class="flex items-center space-x-4">
+                        <select id="financialMetric" class="text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" onchange="updateFinancialChart()">
+                            <option value="spending">Monthly Spending</option>
+                            <option value="savings">Cost Savings</option>
+                            <option value="balance">Account Balance</option>
+                        </select>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200"
+                                    onclick="changeChartPeriod('financial', '3m')">3M</button>
+                            <button class="px-3 py-1 text-xs font-medium bg-indigo-100 text-indigo-700 rounded-full"
+                                    onclick="changeChartPeriod('financial', '6m')">6M</button>
+                            <button class="px-3 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200"
+                                    onclick="changeChartPeriod('financial', '12m')">12M</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container" style="height: 400px;">
+                    <canvas id="financialChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile-only quick access -->
+    <div class="lg:hidden mt-8">
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+            <h3 class="text-base font-medium text-gray-900 mb-4">Quick Access</h3>
+            <div class="grid grid-cols-2 gap-3">
+                <a href="{{ path('customer_shipment_wizard_start') }}"
+                   class="flex flex-col items-center p-4 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors">
+                    <svg class="h-8 w-8 text-indigo-600 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span class="text-sm font-medium text-indigo-900">New Shipment</span>
+                </a>
+                <a href="{{ path('customer_addresses') }}"
+                   class="flex flex-col items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-colors">
+                    <svg class="h-8 w-8 text-green-600 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span class="text-sm font-medium text-green-900">Addresses</span>
+                </a>
+                <a href="{{ path('customer_invoices') }}"
+                   class="flex flex-col items-center p-4 bg-yellow-50 rounded-lg hover:bg-yellow-100 transition-colors">
+                    <svg class="h-8 w-8 text-yellow-600 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span class="text-sm font-medium text-yellow-900">Invoices</span>
+                </a>
+                <a href="{{ path('customer_support') }}"
+                   class="flex flex-col items-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors">
+                    <svg class="h-8 w-8 text-purple-600 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                    <span class="text-sm font-medium text-purple-900">Support</span>
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // Global chart instances
+        window.dashboardCharts = {};
+
+        // Chart configuration based on theme
+        function getChartTheme() {
+            const theme = document.documentElement.getAttribute('data-theme');
+            return {
+                isDark: theme === 'dark',
+                textColor: theme === 'dark' ? '#f8fafc' : '#111827',
+                gridColor: theme === 'dark' ? '#334155' : '#e5e7eb',
+                backgroundColor: theme === 'dark' ? '#1e293b' : '#ffffff'
+            };
+        }
+
+        // Dashboard chart initialization
+        function initDashboardCharts() {
+            const theme = getChartTheme();
+
+            // Shipment Trends Chart
+            initTrendsChart(theme);
+
+            // Status Distribution Chart
+            initStatusChart(theme);
+
+            // Financial Chart
+            initFinancialChart(theme);
+        }
+
+        function initTrendsChart(theme) {
+            const ctx = document.getElementById('trendsChart');
+            if (!ctx) return;
+
+            const data = {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Shipments',
+                    data: [65, 78, 90, 81, 96, 105, 112, 89, 95, 102, 118, 125],
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: 'Delivered',
+                    data: [62, 75, 88, 79, 93, 102, 108, 86, 92, 99, 115, 122],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            };
+
+            window.dashboardCharts.trends = new Chart(ctx, {
+                type: 'line',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: theme.textColor,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: theme.gridColor
+                            },
+                            ticks: {
+                                color: theme.textColor
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: theme.gridColor
+                            },
+                            ticks: {
+                                color: theme.textColor
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initStatusChart(theme) {
+            const ctx = document.getElementById('statusChart');
+            if (!ctx) return;
+
+            const data = {
+                labels: ['Delivered', 'In Transit', 'Pending', 'Cancelled'],
+                datasets: [{
+                    data: [65, 25, 8, 2],
+                    backgroundColor: [
+                        '#10b981', // green
+                        '#3b82f6', // blue
+                        '#f59e0b', // yellow
+                        '#ef4444'  // red
+                    ],
+                    borderWidth: 2,
+                    borderColor: theme.backgroundColor
+                }]
+            };
+
+            window.dashboardCharts.status = new Chart(ctx, {
+                type: 'doughnut',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: theme.textColor,
+                                padding: 20,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initFinancialChart(theme) {
+            const ctx = document.getElementById('financialChart');
+            if (!ctx) return;
+
+            const data = {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Spending ($)',
+                    data: [2400, 2100, 2800, 2200, 2600, 2900],
+                    backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                    borderColor: '#6366f1',
+                    borderWidth: 1
+                }, {
+                    label: 'Budget ($)',
+                    data: [3000, 3000, 3000, 3000, 3000, 3000],
+                    type: 'line',
+                    borderColor: '#ef4444',
+                    borderWidth: 2,
+                    fill: false,
+                    tension: 0
+                }]
+            };
+
+            window.dashboardCharts.financial = new Chart(ctx, {
+                type: 'bar',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: theme.textColor
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: theme.gridColor
+                            },
+                            ticks: {
+                                color: theme.textColor
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: theme.gridColor
+                            },
+                            ticks: {
+                                color: theme.textColor,
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Dashboard functionality
+        function changeChartPeriod(chartType, period) {
+            // Update button states
+            const container = event.target.closest('.flex');
+            const buttons = container.querySelectorAll('button');
+            buttons.forEach(btn => {
+                btn.className = btn.className.replace('bg-indigo-100 text-indigo-700', 'bg-gray-100 text-gray-700 hover:bg-gray-200');
+            });
+
+            event.target.className = 'px-3 py-1 text-xs font-medium bg-indigo-100 text-indigo-700 rounded-full';
+
+            // Update chart data based on period
+            updateChartData(chartType, period);
+        }
+
+        function updateChartData(chartType, period) {
+            console.log('Loading chart data for:', chartType, period);
+
+            // Show loading state
+            showLoading();
+
+            // Simulate API call
+            setTimeout(() => {
+                // Here you would normally fetch new data from your API
+                // For demo purposes, we'll just update with random data
+
+                if (chartType === 'trends' && window.dashboardCharts.trends) {
+                    const chart = window.dashboardCharts.trends;
+                    // Update with new data based on period
+                    const newData = generateTrendData(period);
+                    chart.data.datasets[0].data = newData.shipments;
+                    chart.data.datasets[1].data = newData.delivered;
+                    chart.update('active');
+                }
+
+                hideLoading();
+            }, 500);
+        }
+
+        function updateFinancialChart() {
+            const metric = document.getElementById('financialMetric').value;
+            console.log('Updating financial chart for metric:', metric);
+
+            if (window.dashboardCharts.financial) {
+                // Update chart based on selected metric
+                const chart = window.dashboardCharts.financial;
+                const newData = generateFinancialData(metric);
+                chart.data.datasets[0].data = newData;
+                chart.data.datasets[0].label = getMetricLabel(metric);
+                chart.update('active');
+            }
+        }
+
+        function generateTrendData(period) {
+            const months = period === '7d' ? 7 : period === '30d' ? 30 : 90;
+            const shipments = [];
+            const delivered = [];
+
+            for (let i = 0; i < months; i++) {
+                const base = Math.floor(Math.random() * 50) + 50;
+                shipments.push(base + Math.floor(Math.random() * 30));
+                delivered.push(base + Math.floor(Math.random() * 25));
+            }
+
+            return { shipments, delivered };
+        }
+
+        function generateFinancialData(metric) {
+            const data = [];
+            const multiplier = metric === 'spending' ? 2500 : metric === 'savings' ? 300 : 1200;
+
+            for (let i = 0; i < 6; i++) {
+                data.push(Math.floor(Math.random() * multiplier) + multiplier * 0.5);
+            }
+
+            return data;
+        }
+
+        function getMetricLabel(metric) {
+            const labels = {
+                'spending': 'Monthly Spending ($)',
+                'savings': 'Cost Savings ($)',
+                'balance': 'Account Balance ($)'
+            };
+            return labels[metric] || 'Amount ($)';
+        }
+
+        // Expose the init function globally
+        window.initDashboardCharts = initDashboardCharts;
+
+        // Real-time updates
+        function updateDashboardData() {
+            // TODO: Fetch latest data via AJAX
+            console.log('Updating dashboard data...');
+        }
+
+        // Auto-refresh dashboard every 30 seconds
+        setInterval(updateDashboardData, 30000);
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Customer dashboard initialized');
+
+            // Initialize charts
+            setTimeout(() => {
+                initDashboardCharts();
+            }, 100);
+
+            // Add smooth scroll for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+            // Add real-time data refresh
+            setInterval(() => {
+                refreshDashboardData();
+            }, 30000); // Refresh every 30 seconds
+        });
+
+        function refreshDashboardData() {
+            // Update stats in real-time
+            console.log('Refreshing dashboard data...');
+
+            // You can implement AJAX calls here to update stats
+            // For now, we'll just update the notification count as an example
+            updateNotificationCount();
+        }
+
+        function updateNotificationCount() {
+            const badge = document.querySelector('#notifications-button .bg-red-500');
+            if (badge) {
+                const currentCount = parseInt(badge.textContent);
+                // Simulate new notifications
+                if (Math.random() > 0.8) {
+                    badge.textContent = currentCount + 1;
+
+                    // Add a subtle animation
+                    badge.classList.add('animate-pulse');
+                    setTimeout(() => {
+                        badge.classList.remove('animate-pulse');
+                    }, 2000);
+                }
+            }
+        }
+    </script>
+{% endblock %}

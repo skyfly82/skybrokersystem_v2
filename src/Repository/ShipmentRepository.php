@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\Shipment;
 use App\Entity\Order;
 use App\Entity\Customer;
+use App\Domain\Customer\Dashboard\ValueObject\PeriodFilter;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -394,5 +395,142 @@ class ShipmentRepository extends ServiceEntityRepository
             ->setMaxResults(20) // Limit to respect API rate limits
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * Find shipments by customer and period for dashboard
+     */
+    public function findByCustomerAndPeriod(int $customerId, PeriodFilter $period): array
+    {
+        return $this->createQueryBuilder('s')
+            ->join('s.order', 'o')
+            ->where('o.customer = :customerId')
+            ->andWhere('s.createdAt >= :startDate')
+            ->andWhere('s.createdAt <= :endDate')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('startDate', $period->startDate)
+            ->setParameter('endDate', $period->endDate)
+            ->orderBy('s.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Find recent shipments by customer
+     */
+    public function findRecentByCustomer(int $customerId, int $limit = 10): array
+    {
+        return $this->createQueryBuilder('s')
+            ->join('s.order', 'o')
+            ->where('o.customer = :customerId')
+            ->setParameter('customerId', $customerId)
+            ->orderBy('s.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Find upcoming deliveries for customer
+     */
+    public function findUpcomingDeliveries(int $customerId): array
+    {
+        $now = new \DateTimeImmutable();
+        $nextWeek = $now->modify('+7 days');
+
+        return $this->createQueryBuilder('s')
+            ->join('s.order', 'o')
+            ->where('o.customer = :customerId')
+            ->andWhere('s.estimatedDeliveryAt IS NOT NULL')
+            ->andWhere('s.estimatedDeliveryAt BETWEEN :now AND :nextWeek')
+            ->andWhere('s.status NOT IN (:completedStatuses)')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('now', $now)
+            ->setParameter('nextWeek', $nextWeek)
+            ->setParameter('completedStatuses', ['delivered', 'canceled'])
+            ->orderBy('s.estimatedDeliveryAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Get customer shipment statistics for period
+     */
+    public function getCustomerStatistics(int $customerId, PeriodFilter $period): array
+    {
+        $qb = $this->createQueryBuilder('s')
+            ->select('
+                COUNT(s.id) as total_shipments,
+                SUM(CASE WHEN s.status = \'delivered\' THEN 1 ELSE 0 END) as completed_shipments,
+                SUM(CASE WHEN s.status IN (\'created\', \'confirmed\') THEN 1 ELSE 0 END) as pending_shipments,
+                SUM(CASE WHEN s.status IN (\'dispatched\', \'in_transit\') THEN 1 ELSE 0 END) as in_transit_shipments,
+                SUM(CASE WHEN s.status = \'canceled\' THEN 1 ELSE 0 END) as canceled_shipments,
+                AVG(CASE WHEN s.status = \'delivered\' AND s.deliveredAt IS NOT NULL AND s.createdAt IS NOT NULL
+                    THEN DATEDIFF(s.deliveredAt, s.createdAt) ELSE NULL END) as avg_delivery_days,
+                SUM(COALESCE(s.shippingCost, 0)) as total_shipping_cost
+            ')
+            ->join('s.order', 'o')
+            ->where('o.customer = :customerId')
+            ->andWhere('s.createdAt >= :startDate')
+            ->andWhere('s.createdAt <= :endDate')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('startDate', $period->startDate)
+            ->setParameter('endDate', $period->endDate);
+
+        return $qb->getQuery()->getSingleResult();
+    }
+
+    /**
+     * Get daily shipment counts for customer
+     */
+    public function getDailyShipmentCounts(int $customerId, PeriodFilter $period): array
+    {
+        $qb = $this->createQueryBuilder('s')
+            ->select('DATE(s.createdAt) as date, COUNT(s.id) as count')
+            ->join('s.order', 'o')
+            ->where('o.customer = :customerId')
+            ->andWhere('s.createdAt >= :startDate')
+            ->andWhere('s.createdAt <= :endDate')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('startDate', $period->startDate)
+            ->setParameter('endDate', $period->endDate)
+            ->groupBy('DATE(s.createdAt)')
+            ->orderBy('date', 'ASC');
+
+        $results = $qb->getQuery()->getResult();
+        $dailyCounts = [];
+
+        foreach ($results as $result) {
+            $dailyCounts[$result['date']] = (int) $result['count'];
+        }
+
+        return $dailyCounts;
+    }
+
+    /**
+     * Get courier service breakdown for customer
+     */
+    public function getCourierBreakdown(int $customerId, PeriodFilter $period): array
+    {
+        $qb = $this->createQueryBuilder('s')
+            ->select('s.courierService as courier, COUNT(s.id) as count')
+            ->join('s.order', 'o')
+            ->where('o.customer = :customerId')
+            ->andWhere('s.createdAt >= :startDate')
+            ->andWhere('s.createdAt <= :endDate')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('startDate', $period->startDate)
+            ->setParameter('endDate', $period->endDate)
+            ->groupBy('s.courierService')
+            ->orderBy('count', 'DESC');
+
+        $results = $qb->getQuery()->getResult();
+        $breakdown = [];
+
+        foreach ($results as $result) {
+            $breakdown[$result['courier']] = (int) $result['count'];
+        }
+
+        return $breakdown;
     }
 }

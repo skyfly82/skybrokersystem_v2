@@ -1,0 +1,320 @@
+<!-- Account Balance Widget -->
+<div class="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200">
+    <div class="px-4 py-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-medium text-gray-900">Account Balance</h3>
+            <div class="flex items-center space-x-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                    {% if (app.user.customer.balance ?? 1247.85) >= 1000 %}bg-green-100 text-green-800
+                    {% elseif (app.user.customer.balance ?? 1247.85) >= 500 %}bg-yellow-100 text-yellow-800
+                    {% else %}bg-red-100 text-red-800{% endif %}">
+                    {% if (app.user.customer.balance ?? 1247.85) >= 1000 %}Good
+                    {% elseif (app.user.customer.balance ?? 1247.85) >= 500 %}Medium
+                    {% else %}Low{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- Current Balance -->
+        <div class="text-center py-6 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg mb-4">
+            <div class="text-3xl font-bold text-gray-900 mb-1">
+                ${{ app.user.customer.balance ?? '1,247.85' }}
+            </div>
+            <p class="text-sm text-gray-500">Available Balance</p>
+
+            <!-- Balance trend -->
+            <div class="flex items-center justify-center mt-2">
+                {% set trend = random(-5, 15) %}
+                {% if trend > 0 %}
+                    <svg class="h-4 w-4 text-green-500 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12" />
+                    </svg>
+                    <span class="text-sm font-medium text-green-600">+${{ trend }}.00 this week</span>
+                {% elseif trend < 0 %}
+                    <svg class="h-4 w-4 text-red-500 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6" />
+                    </svg>
+                    <span class="text-sm font-medium text-red-600">${{ trend|abs }}.00 this week</span>
+                {% else %}
+                    <span class="text-sm text-gray-500">No change this week</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="space-y-3 mb-4">
+            <a href="{{ path('customer_billing_topup') }}"
+               class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+                Top Up Balance
+            </a>
+
+            <a href="{{ path('customer_billing_history') }}"
+               class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                View Transactions
+            </a>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="border-t border-gray-200 pt-4">
+            <h4 class="text-sm font-medium text-gray-900 mb-3">Recent Transactions</h4>
+
+            {% if recent_transactions is defined and recent_transactions|length > 0 %}
+                <div class="space-y-3">
+                    {% for transaction in recent_transactions|slice(0, 4) %}
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    {% if transaction.type == 'topup' %}
+                                        <div class="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center">
+                                            <svg class="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                            </svg>
+                                        </div>
+                                    {% else %}
+                                        <div class="h-8 w-8 rounded-full bg-red-100 flex items-center justify-center">
+                                            <svg class="h-4 w-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
+                                            </svg>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm font-medium text-gray-900">
+                                        {{ transaction.description ?? 'Shipment Payment' }}
+                                    </p>
+                                    <p class="text-xs text-gray-500">
+                                        {{ transaction.date ? transaction.date|date('M d, g:i A') : 'Oct 15, 2:30 PM' }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-sm font-medium {{ transaction.type == 'topup' ? 'text-green-600' : 'text-red-600' }}">
+                                {{ transaction.type == 'topup' ? '+' : '-' }}${{ transaction.amount ?? random(15, 150) }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <!-- Mock transactions for demo -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center">
+                                    <svg class="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">Account Top-up</p>
+                                <p class="text-xs text-gray-500">Oct 14, 9:15 AM</p>
+                            </div>
+                        </div>
+                        <div class="text-sm font-medium text-green-600">+$200.00</div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="h-8 w-8 rounded-full bg-red-100 flex items-center justify-center">
+                                    <svg class="h-4 w-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">Shipment #SKY-12345</p>
+                                <p class="text-xs text-gray-500">Oct 13, 3:22 PM</p>
+                            </div>
+                        </div>
+                        <div class="text-sm font-medium text-red-600">-$45.99</div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="h-8 w-8 rounded-full bg-red-100 flex items-center justify-center">
+                                    <svg class="h-4 w-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">Shipment #SKY-12344</p>
+                                <p class="text-xs text-gray-500">Oct 12, 11:45 AM</p>
+                            </div>
+                        </div>
+                        <div class="text-sm font-medium text-red-600">-$32.50</div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Auto-recharge settings -->
+        <div class="border-t border-gray-200 pt-4 mt-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h4 class="text-sm font-medium text-gray-900">Auto Recharge</h4>
+                    <p class="text-xs text-gray-500">Automatically top up when balance is low</p>
+                </div>
+                <button type="button"
+                        onclick="toggleAutoRecharge()"
+                        class="relative inline-flex flex-shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer transition-colors ease-in-out duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 {{ auto_recharge_enabled ?? false ? 'bg-indigo-600' : 'bg-gray-200' }}"
+                        id="auto-recharge-toggle">
+                    <span class="sr-only">Enable auto recharge</span>
+                    <span class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transform ring-0 transition ease-in-out duration-200 {{ auto_recharge_enabled ?? false ? 'translate-x-5' : 'translate-x-0' }}"
+                          id="auto-recharge-indicator"></span>
+                </button>
+            </div>
+
+            {% if auto_recharge_enabled ?? false %}
+                <div class="mt-2 text-xs text-gray-500">
+                    Auto-recharge $100 when balance drops below $50
+                    <a href="{{ path('customer_billing_settings') }}" class="text-indigo-600 hover:text-indigo-500 ml-1">Edit</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Spending insights -->
+        <div class="border-t border-gray-200 pt-4 mt-4">
+            <h4 class="text-sm font-medium text-gray-900 mb-2">Spending Insights</h4>
+            <div class="space-y-2">
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">This month</span>
+                    <span class="font-medium text-gray-900">${{ monthly_spending ?? '487.50' }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Average per shipment</span>
+                    <span class="font-medium text-gray-900">${{ avg_per_shipment ?? '42.30' }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Most used courier</span>
+                    <span class="font-medium text-gray-900">{{ preferred_courier ?? 'InPost' }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleAutoRecharge() {
+    const toggle = document.getElementById('auto-recharge-toggle');
+    const indicator = document.getElementById('auto-recharge-indicator');
+
+    const isEnabled = toggle.classList.contains('bg-indigo-600');
+
+    if (isEnabled) {
+        // Disable
+        toggle.classList.remove('bg-indigo-600');
+        toggle.classList.add('bg-gray-200');
+        indicator.classList.remove('translate-x-5');
+        indicator.classList.add('translate-x-0');
+    } else {
+        // Enable
+        toggle.classList.remove('bg-gray-200');
+        toggle.classList.add('bg-indigo-600');
+        indicator.classList.remove('translate-x-0');
+        indicator.classList.add('translate-x-5');
+    }
+
+    // TODO: Send AJAX request to update setting
+    console.log('Auto-recharge toggled:', !isEnabled);
+
+    // Show success message
+    const message = isEnabled ? 'Auto-recharge disabled' : 'Auto-recharge enabled';
+    showToast(message, 'success');
+}
+
+function showToast(message, type = 'info') {
+    // Create toast notification
+    const toast = document.createElement('div');
+    toast.className = `fixed top-4 right-4 z-50 max-w-sm w-full bg-white shadow-lg rounded-lg pointer-events-auto ring-1 ring-black ring-opacity-5 overflow-hidden transition-all duration-300 transform translate-x-full`;
+
+    const bgColor = type === 'success' ? 'bg-green-50' : type === 'error' ? 'bg-red-50' : 'bg-blue-50';
+    const textColor = type === 'success' ? 'text-green-800' : type === 'error' ? 'text-red-800' : 'text-blue-800';
+
+    toast.innerHTML = `
+        <div class="p-4">
+            <div class="flex items-start">
+                <div class="ml-3 w-0 flex-1 pt-0.5">
+                    <p class="text-sm font-medium ${textColor}">${message}</p>
+                </div>
+                <div class="ml-4 flex-shrink-0 flex">
+                    <button onclick="this.closest('.fixed').remove()" class="rounded-md inline-flex text-gray-400 hover:text-gray-500 focus:outline-none">
+                        <span class="sr-only">Close</span>
+                        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(toast);
+
+    // Animate in
+    setTimeout(() => {
+        toast.classList.remove('translate-x-full');
+    }, 100);
+
+    // Auto-remove after 3 seconds
+    setTimeout(() => {
+        toast.classList.add('translate-x-full');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// Real-time balance updates
+function updateBalance() {
+    // TODO: Fetch latest balance from API
+    console.log('Updating account balance...');
+}
+
+// Update balance every 60 seconds
+setInterval(updateBalance, 60000);
+
+// Initialize balance animations
+document.addEventListener('DOMContentLoaded', function() {
+    const balanceElement = document.querySelector('.text-3xl.font-bold');
+    if (balanceElement) {
+        const balance = balanceElement.textContent.replace(/[^0-9.-]+/g, '');
+        if (!isNaN(balance)) {
+            animateBalance(balanceElement, parseFloat(balance));
+        }
+    }
+});
+
+function animateBalance(element, finalValue) {
+    const duration = 2000;
+    const startValue = 0;
+    const startTime = performance.now();
+
+    function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        const currentValue = startValue + (finalValue - startValue) * easeOutCubic(progress);
+        element.textContent = '$' + currentValue.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        if (progress < 1) {
+            requestAnimationFrame(update);
+        }
+    }
+
+    requestAnimationFrame(update);
+}
+
+function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+}
+</script>

@@ -241,4 +241,73 @@ class NotificationRepository extends ServiceEntityRepository
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
+
+    /**
+     * Find recent notifications by customer for dashboard
+     */
+    public function findRecentByCustomer(int $customerId, int $limit = 10): array
+    {
+        return $this->createQueryBuilder('n')
+            ->leftJoin('n.customerUser', 'cu')
+            ->where('cu.customer = :customerId')
+            ->setParameter('customerId', $customerId)
+            ->orderBy('n.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Count unread notifications by customer for dashboard
+     */
+    public function countUnreadByCustomer(int $customerId): int
+    {
+        return (int) $this->createQueryBuilder('n')
+            ->select('COUNT(n.id)')
+            ->leftJoin('n.customerUser', 'cu')
+            ->where('cu.customer = :customerId')
+            ->andWhere('n.read = false')
+            ->setParameter('customerId', $customerId)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Mark notifications as read by customer
+     */
+    public function markAsReadByCustomer(int $customerId, array $notificationIds = []): int
+    {
+        $qb = $this->createQueryBuilder('n')
+            ->update()
+            ->set('n.read', 'true')
+            ->set('n.readAt', ':readAt')
+            ->leftJoin('n.customerUser', 'cu')
+            ->where('cu.customer = :customerId')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('readAt', new \DateTimeImmutable());
+
+        if (!empty($notificationIds)) {
+            $qb->andWhere('n.id IN (:notificationIds)')
+               ->setParameter('notificationIds', $notificationIds);
+        }
+
+        return $qb->getQuery()->execute();
+    }
+
+    /**
+     * Find notifications by type for customer dashboard
+     */
+    public function findByTypeAndCustomer(int $customerId, string $type, int $limit = 20): array
+    {
+        return $this->createQueryBuilder('n')
+            ->leftJoin('n.customerUser', 'cu')
+            ->where('cu.customer = :customerId')
+            ->andWhere('n.type = :type')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('type', $type)
+            ->orderBy('n.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
 }

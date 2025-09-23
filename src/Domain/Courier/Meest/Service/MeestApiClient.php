@@ -16,7 +16,11 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 
 /**
- * MEEST API Client
+ * MEEST API Client - TEST ENVIRONMENT ONLY
+ *
+ * ⚠️ WARNING: CONFIGURED FOR TEST ENVIRONMENT ONLY ⚠️
+ * Base URL: https://mwl-stage.meest.com/mwl (TEST ONLY)
+ * DO NOT USE IN PRODUCTION!
  */
 class MeestApiClient
 {

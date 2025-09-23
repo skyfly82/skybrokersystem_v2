@@ -10,7 +10,7 @@ use App\Entity\Customer;
 use App\Repository\ShipmentRepository;
 use App\Repository\OrderRepository;
 use App\Repository\CustomerRepository;
-use App\Service\InPostApiClient;
+use App\Domain\Courier\InPost\Service\InPostApiClient;
 use App\Service\Notification\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;

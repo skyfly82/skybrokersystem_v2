@@ -5,527 +5,34 @@ declare(strict_types=1);
 namespace App\Tests\Fixtures;
 
 /**
- * MEEST API Response Fixtures
+ * MEEST API Response Fixtures - TEST ENVIRONMENT ONLY
  *
- * Real-world API response data from correspondence including:
- * - Test credentials (BLPAMST / h+gl3P3(Wl)
+ * ⚠️  WARNING: CONFIGURED FOR TEST ENVIRONMENT ONLY ⚠️
+ * Base URL: https://mwl-stage.meest.com/mwl (TEST ONLY)
+ * DO NOT USE IN PRODUCTION!
+ *
+ * Contains real-world API response data from MEEST correspondence including:
+ * - Test credentials (BLPAMST / h+gl3P3(Wl) - TEST ENVIRONMENT
  * - Test tracking number (BLP68A82A025DBC2PLTEST01)
- * - Authentication responses
- * - Shipment creation responses
- * - Tracking responses with all status scenarios
  * - Error responses ("Non-unique parcel number", "Any routing not found")
- * - Label generation responses
- * - Webhook payloads
+ * - Value validation responses (localTotalValue, items.value.value)
  */
 class MeestApiResponseFixtures
 {
     /**
-     * Authentication success response
+     * Authentication response for test credentials
      */
-    public static function getAuthSuccessResponse(): array
+    public static function getAuthenticationResponse(): array
     {
         return [
-            'access_token' => 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2FwaS5tZWVzdC5jb20vdjIvYXBpL2F1dGgiLCJpYXQiOjE3MDQ4ODc2MDAsImV4cCI6MTcwNDg5MTIwMCwibmJmIjoxNzA0ODg3NjAwLCJqdGkiOiJYWWZVdHBOMGprVldaUWg0Iiwic3ViIjoidGVzdF91c2VyIiwicHJ2IjoiZGY5Y2JlYjRmNWJhNTllMmFhYTA4OWYxN2ZlZTEwYjY4YWQ4ODVjMSJ9.test_signature_hash',
+            'access_token' => 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiI5NzVmNjNiMS1hOTMwLTQwZTMtOGY5Mi1mNGE3YWYzZGJjOTgiLCJqdGkiOiI4MzY2Yzk4N2U5ZGQyNmVmMzJlNzE3MGFkZDJjNzIxNDY3NTI1Mjk4Nzg5NmQ2NTY5YjA5NzM0NTAyMzgyN2VmZDgyNGEzODdiMTIyM2Y5YSIsImlhdCI6MTcwNTQwNzQwOCwibmJmIjoxNzA1NDA3NDA4LCJleHAiOjE3MDU0OTM4MDgsInN1YiI6IjI2NjI0Iiwic2NvcGVzIjpbXX0',
             'token_type' => 'Bearer',
-            'expires_in' => 3600,
-            'user' => [
-                'username' => 'BLPAMST',
-                'company' => 'Test Company',
-                'permissions' => ['create_shipment', 'track_shipment', 'generate_label']
-            ],
-            'api_version' => 'v2.1',
-            'timestamp' => '2024-01-10T10:00:00Z'
+            'expires_in' => 86400
         ];
     }
 
     /**
-     * Authentication failure response
-     */
-    public static function getAuthFailureResponse(): array
-    {
-        return [
-            'error' => 'invalid_credentials',
-            'message' => 'Invalid username or password',
-            'code' => 401,
-            'timestamp' => '2024-01-10T10:00:00Z'
-        ];
-    }
-
-    /**
-     * Create shipment success response
-     */
-    public static function getCreateShipmentSuccessResponse(): array
-    {
-        return [
-            'tracking_number' => 'BLP68A82A025DBC2PLTEST01',
-            'shipment_id' => 'MEEST-SHIP-2024-001',
-            'status' => 'created',
-            'status_code' => '100',
-            'estimated_delivery' => '2024-01-15T10:00:00Z',
-            'total_cost' => 25.50,
-            'currency' => 'USD',
-            'label_url' => 'https://api.meest.com/labels/BLP68A82A025DBC2PLTEST01.pdf',
-            'barcode' => 'BLP68A82A025DBC2PLTEST01',
-            'service_type' => 'standard',
-            'created_at' => '2024-01-10T10:00:00Z',
-            'metadata' => [
-                'route' => 'PL-US',
-                'zone' => 'international',
-                'estimated_transit_days' => 5,
-                'signature_required' => false
-            ]
-        ];
-    }
-
-    /**
-     * Create return shipment success response
-     */
-    public static function getCreateReturnShipmentSuccessResponse(): array
-    {
-        return [
-            'tracking_number' => 'BLP68A82A025DBC2PLTEST02',
-            'shipment_id' => 'MEEST-RETURN-2024-001',
-            'status' => 'created',
-            'status_code' => '100',
-            'original_tracking_number' => 'BLP68A82A025DBC2PLTEST01',
-            'estimated_delivery' => '2024-01-20T10:00:00Z',
-            'total_cost' => 15.75,
-            'currency' => 'USD',
-            'label_url' => 'https://api.meest.com/labels/BLP68A82A025DBC2PLTEST02.pdf',
-            'service_type' => 'return',
-            'created_at' => '2024-01-10T10:00:00Z',
-            'metadata' => [
-                'return_reason' => 'customer_request',
-                'original_shipment_id' => 'MEEST-SHIP-2024-001',
-                'createReturnParcel' => true
-            ]
-        ];
-    }
-
-    /**
-     * Tracking response for test package BLP68A82A025DBC2PLTEST01
-     */
-    public static function getTrackingSuccessResponse(): array
-    {
-        return [
-            'tracking_number' => 'BLP68A82A025DBC2PLTEST01',
-            'status' => 'in_transit',
-            'status_code' => '300',
-            'status_description' => 'Package is in transit',
-            'last_update' => '2024-01-10T14:30:00Z',
-            'estimated_delivery' => '2024-01-15T10:00:00Z',
-            'current_location' => 'Warsaw Distribution Center, Poland',
-            'recipient_surname' => 'Kowalski',
-            'pickup_date' => '2024-01-08T09:15:00Z',
-            'delivery_attempts' => 0,
-            'signature_required' => false,
-            'events' => [
-                [
-                    'timestamp' => '2024-01-10T14:30:00Z',
-                    'status' => 'in_transit',
-                    'status_code' => '300',
-                    'location' => 'Warsaw Distribution Center, Poland',
-                    'description' => 'Package is in transit to destination country',
-                    'facility_type' => 'sorting_hub'
-                ],
-                [
-                    'timestamp' => '2024-01-10T09:15:00Z',
-                    'status' => 'collected',
-                    'status_code' => '200',
-                    'location' => 'Warsaw, Poland',
-                    'description' => 'Package collected from sender',
-                    'facility_type' => 'pickup_point'
-                ],
-                [
-                    'timestamp' => '2024-01-08T15:45:00Z',
-                    'status' => 'accepted',
-                    'status_code' => '150',
-                    'location' => 'Warsaw Processing Center, Poland',
-                    'description' => 'Package accepted at MEEST facility',
-                    'facility_type' => 'processing_center'
-                ],
-                [
-                    'timestamp' => '2024-01-08T10:00:00Z',
-                    'status' => 'created',
-                    'status_code' => '100',
-                    'location' => 'Warsaw, Poland',
-                    'description' => 'Shipment created and labeled',
-                    'facility_type' => 'origin'
-                ]
-            ],
-            'metadata' => [
-                'last_mile_tracking' => 'LM025DBC2PL',
-                'service_type' => 'standard',
-                'weight' => 1.5,
-                'dimensions' => '20x15x10 cm',
-                'value' => 100.0,
-                'currency' => 'USD'
-            ]
-        ];
-    }
-
-    /**
-     * Tracking response for delivered package
-     */
-    public static function getTrackingDeliveredResponse(): array
-    {
-        return [
-            'tracking_number' => 'BLP68A82A025DBC2PLTEST01',
-            'status' => 'delivered',
-            'status_code' => '500',
-            'status_description' => 'Package delivered successfully',
-            'last_update' => '2024-01-15T16:30:00Z',
-            'delivered_at' => '2024-01-15T16:30:00Z',
-            'delivery_location' => 'New York, NY 10001, USA',
-            'recipient_surname' => 'Smith',
-            'signature_obtained' => true,
-            'delivery_proof' => 'https://api.meest.com/proof/BLP68A82A025DBC2PLTEST01.jpg',
-            'events' => [
-                [
-                    'timestamp' => '2024-01-15T16:30:00Z',
-                    'status' => 'delivered',
-                    'status_code' => '500',
-                    'location' => 'New York, NY 10001, USA',
-                    'description' => 'Package delivered to recipient',
-                    'facility_type' => 'destination'
-                ],
-                [
-                    'timestamp' => '2024-01-15T08:00:00Z',
-                    'status' => 'out_for_delivery',
-                    'status_code' => '400',
-                    'location' => 'New York Local Hub, USA',
-                    'description' => 'Package out for delivery',
-                    'facility_type' => 'local_hub'
-                ],
-                [
-                    'timestamp' => '2024-01-14T22:15:00Z',
-                    'status' => 'arrived_at_local_hub',
-                    'status_code' => '606',
-                    'location' => 'New York Local Hub, USA',
-                    'description' => 'Package arrived at local delivery hub',
-                    'facility_type' => 'local_hub'
-                ]
-            ]
-        ];
-    }
-
-    /**
-     * Tracking response for exception scenario
-     */
-    public static function getTrackingExceptionResponse(): array
-    {
-        return [
-            'tracking_number' => 'BLP68A82A025DBC2PLTEST01',
-            'status' => 'exception',
-            'status_code' => '999',
-            'status_description' => 'Package held at customs for inspection',
-            'last_update' => '2024-01-12T10:00:00Z',
-            'current_location' => 'US Customs Facility, New York',
-            'exception_reason' => 'customs_inspection',
-            'exception_details' => 'Additional documentation required for customs clearance',
-            'estimated_resolution' => '2024-01-16T10:00:00Z',
-            'events' => [
-                [
-                    'timestamp' => '2024-01-12T10:00:00Z',
-                    'status' => 'exception',
-                    'status_code' => '999',
-                    'location' => 'US Customs Facility, New York',
-                    'description' => 'Package held for customs inspection',
-                    'facility_type' => 'customs'
-                ],
-                [
-                    'timestamp' => '2024-01-11T18:30:00Z',
-                    'status' => 'customs_clearance',
-                    'status_code' => '350',
-                    'location' => 'US Customs Facility, New York',
-                    'description' => 'Package submitted for customs clearance',
-                    'facility_type' => 'customs'
-                ]
-            ],
-            'required_actions' => [
-                'Contact sender for additional documentation',
-                'Provide commercial invoice',
-                'Confirm package contents'
-            ]
-        ];
-    }
-
-    /**
-     * Tracking response for delayed package
-     */
-    public static function getTrackingDelayedResponse(): array
-    {
-        return [
-            'tracking_number' => 'BLP68A82A025DBC2PLTEST01',
-            'status' => 'in_transit',
-            'status_code' => '300',
-            'status_description' => 'Package delayed due to weather conditions',
-            'last_update' => '2024-01-10T08:00:00Z', // 3 days ago - stale
-            'estimated_delivery' => '2024-01-18T10:00:00Z', // Extended delivery
-            'current_location' => 'Frankfurt Transit Hub, Germany',
-            'delay_reason' => 'weather_conditions',
-            'delay_details' => 'Flight delays due to severe weather in destination area',
-            'original_estimated_delivery' => '2024-01-15T10:00:00Z',
-            'events' => [
-                [
-                    'timestamp' => '2024-01-10T08:00:00Z',
-                    'status' => 'delayed',
-                    'status_code' => '350',
-                    'location' => 'Frankfurt Transit Hub, Germany',
-                    'description' => 'Package delayed due to weather conditions',
-                    'facility_type' => 'transit_hub'
-                ],
-                [
-                    'timestamp' => '2024-01-09T14:20:00Z',
-                    'status' => 'in_transit',
-                    'status_code' => '300',
-                    'location' => 'Frankfurt Transit Hub, Germany',
-                    'description' => 'Package arrived at international transit hub',
-                    'facility_type' => 'transit_hub'
-                ]
-            ]
-        ];
-    }
-
-    /**
-     * Error response for non-unique parcel number
-     */
-    public static function getNonUniqueParcelNumberError(): array
-    {
-        return [
-            'error' => 'validation_failed',
-            'message' => 'Non-unique parcel number',
-            'code' => 409,
-            'details' => [
-                'field' => 'tracking_number',
-                'value' => 'BLP68A82A025DBC2PLTEST01',
-                'reason' => 'Tracking number already exists in the system'
-            ],
-            'timestamp' => '2024-01-10T10:00:00Z'
-        ];
-    }
-
-    /**
-     * Error response for no routing found
-     */
-    public static function getNoRoutingFoundError(): array
-    {
-        return [
-            'error' => 'routing_error',
-            'message' => 'Any routing not found',
-            'code' => 422,
-            'details' => [
-                'origin_country' => 'PL',
-                'destination_country' => 'XX',
-                'reason' => 'No routing available for the specified destination'
-            ],
-            'supported_destinations' => ['US', 'DE', 'GB', 'FR', 'IT', 'ES', 'NL', 'BE'],
-            'timestamp' => '2024-01-10T10:00:00Z'
-        ];
-    }
-
-    /**
-     * Error response for shipment not found during tracking
-     */
-    public static function getShipmentNotFoundError(): array
-    {
-        return [
-            'error' => 'not_found',
-            'message' => 'Shipment not found',
-            'code' => 404,
-            'details' => [
-                'tracking_number' => 'INVALID123456789',
-                'reason' => 'No shipment found with the provided tracking number'
-            ],
-            'timestamp' => '2024-01-10T10:00:00Z'
-        ];
-    }
-
-    /**
-     * Error response for rate limit exceeded
-     */
-    public static function getRateLimitError(): array
-    {
-        return [
-            'error' => 'rate_limit_exceeded',
-            'message' => 'Rate limit exceeded',
-            'code' => 429,
-            'details' => [
-                'limit' => 100,
-                'period' => 'hour',
-                'retry_after' => 3600
-            ],
-            'timestamp' => '2024-01-10T10:00:00Z'
-        ];
-    }
-
-    /**
-     * Label generation success response
-     */
-    public static function getLabelSuccessResponse(): array
-    {
-        return [
-            'tracking_number' => 'BLP68A82A025DBC2PLTEST01',
-            'label_url' => 'https://api.meest.com/labels/BLP68A82A025DBC2PLTEST01.pdf',
-            'label_format' => 'PDF',
-            'label_size' => 'A4',
-            'generated_at' => '2024-01-10T10:00:00Z',
-            'expires_at' => '2024-01-17T10:00:00Z',
-            'metadata' => [
-                'barcode' => 'BLP68A82A025DBC2PLTEST01',
-                'qr_code' => 'https://api.meest.com/track/BLP68A82A025DBC2PLTEST01',
-                'file_size' => 245760 // bytes
-            ]
-        ];
-    }
-
-    /**
-     * Label generation failure response
-     */
-    public static function getLabelFailureResponse(): array
-    {
-        return [
-            'error' => 'label_generation_failed',
-            'message' => 'Cannot generate label for this shipment',
-            'code' => 422,
-            'details' => [
-                'tracking_number' => 'BLP68A82A025DBC2PLTEST01',
-                'reason' => 'Shipment not ready for label generation'
-            ],
-            'timestamp' => '2024-01-10T10:00:00Z'
-        ];
-    }
-
-    /**
-     * Webhook payload for status update
-     */
-    public static function getWebhookStatusUpdate(): array
-    {
-        return [
-            'event_type' => 'status_update',
-            'tracking_number' => 'BLP68A82A025DBC2PLTEST01',
-            'status' => 'in_transit',
-            'status_code' => '300',
-            'location' => 'Warsaw Distribution Center, Poland',
-            'timestamp' => '2024-01-10T14:30:00Z',
-            'description' => 'Package is in transit to destination country',
-            'metadata' => [
-                'facility_id' => 'WAR001',
-                'facility_type' => 'sorting_hub',
-                'country' => 'PL'
-            ],
-            'webhook_id' => 'wh_2024011014300001',
-            'delivered_at' => '2024-01-10T14:30:05Z'
-        ];
-    }
-
-    /**
-     * Webhook payload for delivery confirmation
-     */
-    public static function getWebhookDeliveryConfirmation(): array
-    {
-        return [
-            'event_type' => 'delivery_confirmation',
-            'tracking_number' => 'BLP68A82A025DBC2PLTEST01',
-            'status' => 'delivered',
-            'status_code' => '500',
-            'location' => 'New York, NY 10001, USA',
-            'timestamp' => '2024-01-15T16:30:00Z',
-            'description' => 'Package delivered successfully',
-            'delivery_details' => [
-                'recipient_name' => 'John Smith',
-                'signature_obtained' => true,
-                'delivery_photo' => 'https://api.meest.com/proof/BLP68A82A025DBC2PLTEST01.jpg',
-                'delivery_note' => 'Left at front door as requested'
-            ],
-            'metadata' => [
-                'delivery_attempt' => 1,
-                'total_transit_time' => 168, // hours
-                'on_time' => true
-            ],
-            'webhook_id' => 'wh_2024011516300001',
-            'delivered_at' => '2024-01-15T16:30:05Z'
-        ];
-    }
-
-    /**
-     * Webhook payload for exception
-     */
-    public static function getWebhookException(): array
-    {
-        return [
-            'event_type' => 'exception',
-            'tracking_number' => 'BLP68A82A025DBC2PLTEST01',
-            'status' => 'exception',
-            'status_code' => '999',
-            'location' => 'US Customs Facility, New York',
-            'timestamp' => '2024-01-12T10:00:00Z',
-            'description' => 'Package held for customs inspection',
-            'exception_details' => [
-                'exception_type' => 'customs_hold',
-                'reason' => 'Additional documentation required',
-                'estimated_resolution' => '2024-01-16T10:00:00Z',
-                'required_actions' => [
-                    'Contact sender for commercial invoice',
-                    'Provide package contents declaration'
-                ]
-            ],
-            'metadata' => [
-                'facility_id' => 'NYC_CUSTOMS_001',
-                'facility_type' => 'customs',
-                'country' => 'US'
-            ],
-            'webhook_id' => 'wh_2024011210000001',
-            'delivered_at' => '2024-01-12T10:00:05Z'
-        ];
-    }
-
-    /**
-     * Countries and currencies response
-     */
-    public static function getCountriesCurrenciesResponse(): array
-    {
-        return [
-            'supported_countries' => [
-                ['code' => 'PL', 'name' => 'Poland', 'currency' => 'PLN'],
-                ['code' => 'US', 'name' => 'United States', 'currency' => 'USD'],
-                ['code' => 'DE', 'name' => 'Germany', 'currency' => 'EUR'],
-                ['code' => 'GB', 'name' => 'United Kingdom', 'currency' => 'GBP'],
-                ['code' => 'FR', 'name' => 'France', 'currency' => 'EUR'],
-                ['code' => 'IT', 'name' => 'Italy', 'currency' => 'EUR'],
-                ['code' => 'ES', 'name' => 'Spain', 'currency' => 'EUR'],
-                ['code' => 'NL', 'name' => 'Netherlands', 'currency' => 'EUR'],
-                ['code' => 'BE', 'name' => 'Belgium', 'currency' => 'EUR'],
-                ['code' => 'UA', 'name' => 'Ukraine', 'currency' => 'UAH']
-            ],
-            'total_count' => 10,
-            'last_updated' => '2024-01-10T10:00:00Z'
-        ];
-    }
-
-    /**
-     * Batch tracking response with mixed results
-     */
-    public static function getBatchTrackingResponse(): array
-    {
-        return [
-            'request_id' => 'batch_20240110_001',
-            'total_requested' => 3,
-            'successful' => 2,
-            'failed' => 1,
-            'results' => [
-                'BLP68A82A025DBC2PLTEST01' => self::getTrackingSuccessResponse(),
-                'BLP68A82A025DBC2PLTEST02' => self::getTrackingDeliveredResponse()
-            ],
-            'errors' => [
-                'INVALID123456789' => self::getShipmentNotFoundError()
-            ],
-            'processed_at' => '2024-01-10T10:00:00Z'
-        ];
-    }
-
-    /**
-     * Get sample request data for shipment creation
+     * Standard shipment creation request with all required fields
      */
     public static function getCreateShipmentRequest(): array
     {
@@ -535,12 +42,11 @@ class MeestApiResponseFixtures
                 'last_name' => 'Kowalski',
                 'phone' => '+48123456789',
                 'email' => 'jan.kowalski@example.com',
-                'company' => 'Test Company Sp. z o.o.',
                 'country' => 'PL',
                 'city' => 'Warsaw',
-                'address' => 'ul. Testowa 1',
+                'address' => 'ul. Testowa 123/45',
                 'postal_code' => '00-001',
-                'region1' => 'Mazowieckie'
+                'company' => 'Test Company Sp. z o.o.'
             ],
             'recipient' => [
                 'first_name' => 'John',
@@ -549,9 +55,8 @@ class MeestApiResponseFixtures
                 'email' => 'john.smith@example.com',
                 'country' => 'US',
                 'city' => 'New York',
-                'address' => '123 Test Street, Apt 4B',
-                'postal_code' => '10001',
-                'region1' => 'NY'
+                'address' => '123 Main Street, Apt 4B',
+                'postal_code' => '10001'
             ],
             'parcel' => [
                 'weight' => 1.5,
@@ -559,57 +64,73 @@ class MeestApiResponseFixtures
                 'width' => 15.0,
                 'height' => 10.0,
                 'value' => [
-                    'localTotalValue' => 100.0,
+                    'localTotalValue' => 150.00, // Required by MEEST API
                     'localCurrency' => 'USD'
                 ],
-                'contents' => 'Documents and promotional materials',
-                'description' => 'Business documents package',
+                'contents' => 'Books and documents',
+                'description' => 'Educational materials',
                 'items' => [
                     [
-                        'description' => 'Business contracts',
-                        'quantity' => 1,
-                        'weight' => 0.5,
+                        'description' => 'Programming book',
+                        'quantity' => 2,
+                        'weight' => 0.8,
                         'value' => [
-                            'value' => 50.0,
-                            'currency' => 'USD'
+                            'value' => 75.00 // Required by MEEST API
                         ]
                     ],
                     [
-                        'description' => 'Promotional brochures',
-                        'quantity' => 10,
-                        'weight' => 1.0,
+                        'description' => 'Technical documents',
+                        'quantity' => 1,
+                        'weight' => 0.7,
                         'value' => [
-                            'value' => 50.0,
-                            'currency' => 'USD'
+                            'value' => 75.00 // Required by MEEST API
                         ]
                     ]
                 ]
             ],
             'service_type' => 'standard',
-            'options' => [
-                'require_signature' => false,
-                'saturday_delivery' => false
-            ],
-            'special_instructions' => 'Handle with care - contains important documents',
-            'reference' => 'ORDER-2024-001'
+            'special_instructions' => 'Handle with care - fragile contents',
+            'require_signature' => true,
+            'delivery_date' => (new \DateTimeImmutable('+3 days'))->format('Y-m-d')
         ];
     }
 
     /**
-     * Get sample return shipment request
+     * Successful shipment creation response
+     */
+    public static function getCreateShipmentResponse(): array
+    {
+        return [
+            'tracking_number' => 'BLP68A82A025DBC2PLTEST01',
+            'shipment_id' => 'SHIP-2024-001234',
+            'status' => 'created',
+            'estimated_delivery' => '2024-01-18T14:00:00Z',
+            'total_cost' => 45.75,
+            'currency' => 'USD',
+            'label_url' => 'https://api.meest.com/labels/BLP68A82A025DBC2PLTEST01.pdf',
+            'services' => [
+                'signature_required' => true,
+                'insurance' => true
+            ]
+        ];
+    }
+
+    /**
+     * Return shipment creation request
      */
     public static function getCreateReturnShipmentRequest(): array
     {
         return [
             'original_tracking_number' => 'BLP68A82A025DBC2PLTEST01',
+            'createReturnParcel' => true, // Specific flag from correspondence
             'sender' => [
-                'first_name' => 'John',
-                'last_name' => 'Smith',
+                'first_name' => 'Return',
+                'last_name' => 'Customer',
                 'phone' => '+1234567890',
-                'email' => 'john.smith@example.com',
+                'email' => 'returns@example.com',
                 'country' => 'US',
                 'city' => 'New York',
-                'address' => '123 Test Street, Apt 4B',
+                'address' => '123 Return Address',
                 'postal_code' => '10001'
             ],
             'recipient' => [
@@ -617,69 +138,344 @@ class MeestApiResponseFixtures
                 'last_name' => 'Kowalski',
                 'phone' => '+48123456789',
                 'email' => 'jan.kowalski@example.com',
-                'company' => 'Test Company Sp. z o.o.',
                 'country' => 'PL',
                 'city' => 'Warsaw',
-                'address' => 'ul. Testowa 1',
+                'address' => 'ul. Testowa 123/45',
                 'postal_code' => '00-001'
             ],
             'parcel' => [
-                'weight' => 1.0,
-                'length' => 15.0,
-                'width' => 10.0,
+                'weight' => 1.2,
+                'length' => 18.0,
+                'width' => 12.0,
                 'height' => 8.0,
                 'value' => [
-                    'localTotalValue' => 50.0,
+                    'localTotalValue' => 120.00,
                     'localCurrency' => 'USD'
                 ],
                 'contents' => 'Returned merchandise',
-                'description' => 'Customer return package'
-            ],
-            'createReturnParcel' => true,
-            'return_reason' => 'customer_request',
-            'special_instructions' => 'Return processing required'
+                'reason' => 'Customer dissatisfaction'
+            ]
         ];
     }
 
     /**
-     * Get all fixture data organized by category
+     * Return shipment creation response
      */
-    public static function getAllFixtures(): array
+    public static function getCreateReturnShipmentResponse(): array
     {
         return [
-            'authentication' => [
-                'success' => self::getAuthSuccessResponse(),
-                'failure' => self::getAuthFailureResponse()
+            'tracking_number' => 'BLP68A82A025DBC2PLTEST02',
+            'shipment_id' => 'RETURN-2024-001234',
+            'status' => 'created',
+            'original_tracking_number' => 'BLP68A82A025DBC2PLTEST01',
+            'estimated_delivery' => '2024-01-20T16:00:00Z',
+            'total_cost' => 35.50,
+            'currency' => 'USD',
+            'label_url' => 'https://api.meest.com/labels/BLP68A82A025DBC2PLTEST02.pdf',
+            'return_authorization' => 'RMA-2024-5678'
+        ];
+    }
+
+    /**
+     * Tracking response for test package BLP68A82A025DBC2PLTEST01
+     */
+    public static function getTrackingResponse(): array
+    {
+        return [
+            'tracking_number' => 'BLP68A82A025DBC2PLTEST01',
+            'lastMileTrackingNumber' => 'LM025DBC2PL',
+            'statusDate' => '2024-01-15T10:30:00Z',
+            'statusCode' => '606',
+            'statusText' => 'Arrived at local HUB',
+            'country' => 'Poland',
+            'city' => 'Warsaw',
+            'eta' => '2024-01-16T14:00:00Z',
+            'pickupDate' => '2024-01-12T09:15:00Z',
+            'recipientSurname' => 'Kowalski',
+            'events' => [
+                [
+                    'timestamp' => '2024-01-15T10:30:00Z',
+                    'status' => '606',
+                    'location' => 'Warsaw Local HUB',
+                    'description' => 'Package arrived at local distribution center'
+                ],
+                [
+                    'timestamp' => '2024-01-14T16:45:00Z',
+                    'status' => '300',
+                    'location' => 'Sorting Facility Berlin',
+                    'description' => 'Package in transit through European hub'
+                ],
+                [
+                    'timestamp' => '2024-01-13T14:20:00Z',
+                    'status' => '200',
+                    'location' => 'International Facility',
+                    'description' => 'Package accepted for international transport'
+                ],
+                [
+                    'timestamp' => '2024-01-12T09:15:00Z',
+                    'status' => '100',
+                    'location' => 'New York Collection Point',
+                    'description' => 'Package collected from sender'
+                ]
             ],
-            'shipment_creation' => [
-                'success' => self::getCreateShipmentSuccessResponse(),
-                'return_success' => self::getCreateReturnShipmentSuccessResponse(),
-                'request' => self::getCreateShipmentRequest(),
-                'return_request' => self::getCreateReturnShipmentRequest()
+            'delivery_instructions' => 'Signature required',
+            'special_handling' => ['fragile', 'signature_required']
+        ];
+    }
+
+    /**
+     * Error response: Non-unique parcel number
+     */
+    public static function getNonUniqueParcelNumberError(): array
+    {
+        return [
+            'error' => 'Non-unique parcel number',
+            'message' => 'Parcel number BLP68A82A025DBC2PLTEST01 already exists in the system. Please use a different reference or wait before retrying.',
+            'code' => 'DUPLICATE_PARCEL_NUMBER',
+            'details' => [
+                'existing_parcel' => 'BLP68A82A025DBC2PLTEST01',
+                'created_date' => '2024-01-12T09:15:00Z',
+                'suggestion' => 'Use auto-generated tracking number or modify reference'
+            ]
+        ];
+    }
+
+    /**
+     * Error response: Any routing not found
+     */
+    public static function getAnyRoutingNotFoundError(): array
+    {
+        return [
+            'error' => 'Any routing not found',
+            'message' => 'No routing available for the specified destination. Service not available for this route.',
+            'code' => 'NO_ROUTING_AVAILABLE',
+            'details' => [
+                'origin_country' => 'PL',
+                'destination_country' => 'ZZ', // Invalid country
+                'service_type' => 'standard',
+                'suggestion' => 'Check destination address or try alternative service type'
+            ]
+        ];
+    }
+
+    /**
+     * Error response: Missing localTotalValue
+     */
+    public static function getMissingLocalTotalValueError(): array
+    {
+        return [
+            'error' => 'Validation failed',
+            'message' => 'parcel.value.localTotalValue is required for all shipments',
+            'code' => 'MISSING_REQUIRED_FIELD',
+            'details' => [
+                'field' => 'parcel.value.localTotalValue',
+                'requirement' => 'Must be a positive number representing total parcel value in local currency'
+            ]
+        ];
+    }
+
+    /**
+     * Error response: Missing items value
+     */
+    public static function getMissingItemsValueError(): array
+    {
+        return [
+            'error' => 'Validation failed',
+            'message' => 'parcel.items.0.value.value is required when items are specified',
+            'code' => 'MISSING_REQUIRED_FIELD',
+            'details' => [
+                'field' => 'parcel.items[0].value.value',
+                'requirement' => 'Each item must have a value specified'
+            ]
+        ];
+    }
+
+    /**
+     * All supported countries with their currencies
+     */
+    public static function getSupportedCountries(): array
+    {
+        return [
+            ['code' => 'PL', 'currency' => 'PLN', 'name' => 'Poland'],
+            ['code' => 'US', 'currency' => 'USD', 'name' => 'United States'],
+            ['code' => 'CA', 'currency' => 'CAD', 'name' => 'Canada'],
+            ['code' => 'GB', 'currency' => 'GBP', 'name' => 'United Kingdom'],
+            ['code' => 'DE', 'currency' => 'EUR', 'name' => 'Germany'],
+            ['code' => 'FR', 'currency' => 'EUR', 'name' => 'France'],
+            ['code' => 'IT', 'currency' => 'EUR', 'name' => 'Italy'],
+            ['code' => 'ES', 'currency' => 'EUR', 'name' => 'Spain'],
+            ['code' => 'UA', 'currency' => 'UAH', 'name' => 'Ukraine'],
+            ['code' => 'AU', 'currency' => 'AUD', 'name' => 'Australia'],
+            ['code' => 'JP', 'currency' => 'JPY', 'name' => 'Japan']
+        ];
+    }
+
+    /**
+     * Test tracking scenarios for different scenarios
+     */
+    public static function getTrackingScenarios(): array
+    {
+        return [
+            'normal' => [
+                'trackingNumber' => 'BLP68A82A025DBC2PLTEST01',
+                'statusCode' => '606',
+                'statusText' => 'Arrived at local HUB',
+                'eta' => (new \DateTimeImmutable('+1 day'))->format('Y-m-d H:i:s'),
+                'delayRisk' => ['total' => 0.2, 'level' => 'low']
             ],
-            'tracking' => [
-                'success' => self::getTrackingSuccessResponse(),
-                'delivered' => self::getTrackingDeliveredResponse(),
-                'exception' => self::getTrackingExceptionResponse(),
-                'delayed' => self::getTrackingDelayedResponse(),
-                'batch' => self::getBatchTrackingResponse()
+            'delayed' => [
+                'trackingNumber' => 'BLP68A82A025DBC2PLTEST03',
+                'statusCode' => '300',
+                'statusText' => 'In transit - delayed',
+                'eta' => (new \DateTimeImmutable('+3 days'))->format('Y-m-d H:i:s'),
+                'delayRisk' => ['total' => 0.8, 'level' => 'high']
             ],
-            'labels' => [
-                'success' => self::getLabelSuccessResponse(),
-                'failure' => self::getLabelFailureResponse()
+            'exception' => [
+                'trackingNumber' => 'BLP68A82A025DBC2PLTEST04',
+                'statusCode' => '999',
+                'statusText' => 'Exception - customs hold',
+                'delayRisk' => ['total' => 0.9, 'level' => 'high']
             ],
-            'errors' => [
-                'non_unique_parcel' => self::getNonUniqueParcelNumberError(),
-                'no_routing' => self::getNoRoutingFoundError(),
-                'shipment_not_found' => self::getShipmentNotFoundError(),
-                'rate_limit' => self::getRateLimitError()
+            'delivered' => [
+                'trackingNumber' => 'BLP68A82A025DBC2PLTEST05',
+                'statusCode' => '500',
+                'statusText' => 'Delivered',
+                'deliveredDate' => (new \DateTimeImmutable('-1 hour'))->format('Y-m-d H:i:s'),
+                'delayRisk' => ['total' => 0.0, 'level' => 'low']
+            ]
+        ];
+    }
+
+    /**
+     * AI/ML prediction response
+     */
+    public static function getAIPredictionsResponse(): array
+    {
+        return [
+            'predictions' => [
+                [
+                    'status' => 'out_for_delivery',
+                    'statusText' => 'Out for delivery',
+                    'probability' => 0.85,
+                    'estimatedTimeHours' => 8,
+                    'confidence' => 0.92
+                ],
+                [
+                    'status' => 'delivered',
+                    'statusText' => 'Delivered',
+                    'probability' => 0.75,
+                    'estimatedTimeHours' => 24,
+                    'confidence' => 0.88
+                ],
+                [
+                    'status' => 'delivery_attempt',
+                    'statusText' => 'Delivery attempted',
+                    'probability' => 0.15,
+                    'estimatedTimeHours' => 12,
+                    'confidence' => 0.65
+                ]
             ],
-            'webhooks' => [
-                'status_update' => self::getWebhookStatusUpdate(),
-                'delivery_confirmation' => self::getWebhookDeliveryConfirmation(),
-                'exception' => self::getWebhookException()
+            'delayRisk' => [
+                'total' => 0.25,
+                'level' => 'low',
+                'factors' => [
+                    'location_risk' => 0.1,
+                    'time_risk' => 0.05,
+                    'weather_risk' => 0.1
+                ],
+                'recommendations' => [
+                    'Monitor for weather delays',
+                    'Notify recipient of upcoming delivery'
+                ]
             ],
-            'countries' => self::getCountriesCurrenciesResponse()
+            'suggestedActions' => [
+                [
+                    'type' => 'notify_recipient',
+                    'priority' => 'medium',
+                    'message' => 'Notify recipient of upcoming delivery',
+                    'automated' => true
+                ]
+            ],
+            'modelVersion' => 'v2.1',
+            'confidence' => 0.89
+        ];
+    }
+
+    /**
+     * Batch tracking response
+     */
+    public static function getBatchTrackingResponse(): array
+    {
+        return [
+            'BLP68A82A025DBC2PLTEST01' => self::getTrackingResponse(),
+            'BLP68A82A025DBC2PLTEST02' => [
+                'tracking_number' => 'BLP68A82A025DBC2PLTEST02',
+                'statusCode' => '400',
+                'statusText' => 'Out for delivery',
+                'eta' => (new \DateTimeImmutable('+4 hours'))->format('Y-m-d H:i:s')
+            ]
+        ];
+    }
+
+    /**
+     * Analytics response data
+     */
+    public static function getAnalyticsResponse(): array
+    {
+        return [
+            'period' => '30d',
+            'summary' => [
+                'total_shipments' => 1247,
+                'delivered' => 1156,
+                'in_transit' => 67,
+                'delayed' => 18,
+                'exceptions' => 6
+            ],
+            'delivery_performance' => [
+                'on_time_rate' => 0.928,
+                'average_delivery_time' => 68.5,
+                'delay_rate' => 0.072
+            ],
+            'status_distribution' => [
+                'created' => 45,
+                'accepted' => 78,
+                'in_transit' => 234,
+                'arrived_at_local_hub' => 156,
+                'out_for_delivery' => 89,
+                'delivered' => 1156
+            ],
+            'predictions_accuracy' => [
+                'overall' => 0.912,
+                'delivery_time' => 0.887,
+                'delay_detection' => 0.945
+            ]
+        ];
+    }
+
+    /**
+     * Webhook payload examples
+     */
+    public static function getWebhookPayloads(): array
+    {
+        return [
+            'status_update' => [
+                'trackingNumber' => 'BLP68A82A025DBC2PLTEST01',
+                'status' => 'delivered',
+                'location' => 'Warsaw, Poland',
+                'timestamp' => (new \DateTimeImmutable())->format('c'),
+                'metadata' => [
+                    'delivery_signature' => 'J.Kowalski',
+                    'delivery_notes' => 'Left at reception'
+                ]
+            ],
+            'exception' => [
+                'trackingNumber' => 'BLP68A82A025DBC2PLTEST02',
+                'status' => 'exception',
+                'location' => 'Customs facility',
+                'timestamp' => (new \DateTimeImmutable())->format('c'),
+                'exception_type' => 'customs_hold',
+                'exception_details' => 'Additional documentation required'
+            ]
         ];
     }
 }

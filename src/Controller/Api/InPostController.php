@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller\Api;
 
-use App\Courier\InPost\Service\InPostShipmentService;
-use App\Courier\InPost\DTO\InPostShipmentRequestDTO;
-use App\Courier\InPost\Exception\InPostIntegrationException;
+use App\Domain\Courier\InPost\Service\InPostShipmentService;
+use App\Domain\Courier\InPost\DTO\InPostShipmentRequestDTO;
+use App\Domain\Courier\InPost\Exception\InPostIntegrationException;
 use App\Service\CourierSecretsService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;

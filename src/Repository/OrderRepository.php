@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\Order;
 use App\Entity\Customer;
 use App\Entity\CustomerUser;
+use App\Domain\Customer\Dashboard\ValueObject\PeriodFilter;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -348,6 +349,86 @@ class OrderRepository extends ServiceEntityRepository
             ->setParameter('customer', $customer)
             ->orderBy('o.createdAt', 'DESC')
             ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Find orders by customer and period for dashboard statistics
+     */
+    public function findByCustomerAndPeriod(int $customerId, PeriodFilter $period): array
+    {
+        return $this->createQueryBuilder('o')
+            ->where('o.customer = :customerId')
+            ->andWhere('o.createdAt >= :startDate')
+            ->andWhere('o.createdAt <= :endDate')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('startDate', $period->startDate)
+            ->setParameter('endDate', $period->endDate)
+            ->orderBy('o.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Get customer financial statistics for period
+     */
+    public function getCustomerFinancialStats(int $customerId, PeriodFilter $period): array
+    {
+        $qb = $this->createQueryBuilder('o')
+            ->select('
+                COUNT(o.id) as total_orders,
+                SUM(COALESCE(o.totalAmount, 0)) as total_spent,
+                AVG(COALESCE(o.totalAmount, 0)) as average_order_value,
+                SUM(COALESCE(o.shippingCost, 0)) as total_shipping_cost
+            ')
+            ->where('o.customer = :customerId')
+            ->andWhere('o.createdAt >= :startDate')
+            ->andWhere('o.createdAt <= :endDate')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('startDate', $period->startDate)
+            ->setParameter('endDate', $period->endDate);
+
+        return $qb->getQuery()->getSingleResult();
+    }
+
+    /**
+     * Get monthly spending for customer
+     */
+    public function getMonthlySpendingForCustomer(int $customerId, int $months = 12): array
+    {
+        $startDate = (new \DateTimeImmutable())->modify("-{$months} months")->modify('first day of this month');
+
+        $qb = $this->createQueryBuilder('o')
+            ->select('DATE_FORMAT(o.createdAt, \'%Y-%m\') as month, SUM(COALESCE(o.totalAmount, 0)) as total')
+            ->where('o.customer = :customerId')
+            ->andWhere('o.createdAt >= :startDate')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('startDate', $startDate)
+            ->groupBy('month')
+            ->orderBy('month', 'ASC');
+
+        $results = $qb->getQuery()->getResult();
+        $monthlySpending = [];
+
+        foreach ($results as $result) {
+            $monthlySpending[$result['month']] = (float) $result['total'];
+        }
+
+        return $monthlySpending;
+    }
+
+    /**
+     * Find orders requiring action (payment pending, confirmation needed, etc.)
+     */
+    public function findRequiringActionForCustomer(int $customerId): array
+    {
+        return $this->createQueryBuilder('o')
+            ->where('o.customer = :customerId')
+            ->andWhere('o.status IN (:actionStatuses)')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('actionStatuses', ['pending_payment', 'pending_confirmation', 'requires_documents'])
+            ->orderBy('o.createdAt', 'ASC')
             ->getQuery()
             ->getResult();
     }

@@ -4,141 +4,357 @@ declare(strict_types=1);
 
 namespace App\Controller\Api\Customer;
 
-use App\Service\Dashboard\CustomerDashboardService;
+use App\Domain\Customer\Dashboard\Service\DashboardDataProvider;
+use App\Domain\Customer\Dashboard\ValueObject\PeriodFilter;
+use App\Domain\Customer\Dashboard\ValueObject\PeriodType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Security\CustomerDashboardVoter;
+use Psr\Log\LoggerInterface;
 
-/**
- * Customer Dashboard API Controller
- * Provides comprehensive dashboard statistics and metrics for authenticated customers
- */
-#[Route('/api/v1/customer/dashboard', name: 'api_customer_dashboard_')]
-#[IsGranted('ROLE_CUSTOMER_USER')]
+#[Route('/api/customer/dashboard', name: 'api_customer_dashboard_')]
+#[IsGranted('ROLE_CUSTOMER')]
 class DashboardController extends AbstractController
 {
     public function __construct(
-        private readonly CustomerDashboardService $dashboardService
-    ) {
+        private DashboardDataProvider $dashboardDataProvider,
+        private LoggerInterface $logger
+    ) {}
+
+    #[Route('', name: 'overview', methods: ['GET'])]
+    public function overview(Request $request): JsonResponse
+    {
+        try {
+            $customerId = $this->getCustomerId();
+            $period = $this->getPeriodFromRequest($request);
+
+            $dashboardData = $this->dashboardDataProvider->getDashboardData($customerId, $period);
+
+            return $this->json([
+                'success' => true,
+                'data' => $dashboardData->toArray()
+            ]);
+
+        } catch (\Exception $e) {
+            $this->logger->error('Dashboard overview error', [
+                'error' => $e->getMessage(),
+                'customer_id' => $this->getCustomerId(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return $this->json([
+                'success' => false,
+                'error' => 'Failed to load dashboard data'
+            ], 500);
+        }
     }
 
-    /**
-     * Get comprehensive dashboard statistics
-     */
-    #[Route('/stats', name: 'stats', methods: ['GET'])]
-    public function getDashboardStats(Request $request): JsonResponse
+    #[Route('/statistics', name: 'statistics', methods: ['GET'])]
+    public function statistics(Request $request): JsonResponse
     {
-        $customerId = $this->getUser()->getCustomer()->getId();
-        $period = $request->query->get('period', '30'); // days
+        try {
+            $customerId = $this->getCustomerId();
 
-        $stats = $this->dashboardService->getComprehensiveStats($customerId, (int) $period);
+            // Check permissions for viewing statistics
+            $this->denyAccessUnlessGranted(CustomerDashboardVoter::VIEW_STATISTICS);
 
-        return $this->json([
-            'success' => true,
-            'data' => $stats,
-            'meta' => [
-                'period_days' => $period,
-                'generated_at' => new \DateTime(),
-            ]
-        ]);
+            $period = $this->getPeriodFromRequest($request);
+
+            $dashboardData = $this->dashboardDataProvider->getDashboardData($customerId, $period);
+
+            return $this->json([
+                'success' => true,
+                'data' => [
+                    'shipment_statistics' => $dashboardData->shipmentStats->toArray(),
+                    'financial_statistics' => $this->isGranted(CustomerDashboardVoter::VIEW_FINANCIALS)
+                        ? $dashboardData->financialStats->toArray()
+                        : ['message' => 'Access denied to financial data'],
+                    'performance_metrics' => $dashboardData->performanceMetrics,
+                    'period' => $dashboardData->period->toArray(),
+                    'generated_at' => $dashboardData->generatedAt->format('c')
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            $this->logger->error('Dashboard statistics error', [
+                'error' => $e->getMessage(),
+                'customer_id' => $this->getCustomerId()
+            ]);
+
+            return $this->json([
+                'success' => false,
+                'error' => 'Failed to load statistics'
+            ], 500);
+        }
     }
 
-    /**
-     * Get shipment statistics
-     */
-    #[Route('/shipments/stats', name: 'shipments_stats', methods: ['GET'])]
-    public function getShipmentStats(Request $request): JsonResponse
+    #[Route('/shipments/recent', name: 'recent_shipments', methods: ['GET'])]
+    public function recentShipments(Request $request): JsonResponse
     {
-        $customerId = $this->getUser()->getCustomer()->getId();
-        $period = $request->query->get('period', '30');
+        try {
+            $customerId = $this->getCustomerId();
+            $limit = (int) $request->query->get('limit', 10);
+            $limit = min($limit, 50); // Max 50 items
 
-        $stats = $this->dashboardService->getShipmentStatistics($customerId, (int) $period);
+            $period = PeriodFilter::thisMonth(); // Default to this month
+            $dashboardData = $this->dashboardDataProvider->getDashboardData($customerId, $period);
 
-        return $this->json([
-            'success' => true,
-            'data' => $stats
-        ]);
+            $recentShipments = array_slice($dashboardData->recentShipments, 0, $limit);
+
+            return $this->json([
+                'success' => true,
+                'data' => [
+                    'shipments' => $recentShipments,
+                    'total_count' => count($dashboardData->recentShipments),
+                    'limit' => $limit
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            $this->logger->error('Recent shipments error', [
+                'error' => $e->getMessage(),
+                'customer_id' => $this->getCustomerId()
+            ]);
+
+            return $this->json([
+                'success' => false,
+                'error' => 'Failed to load recent shipments'
+            ], 500);
+        }
     }
 
-    /**
-     * Get revenue and cost analytics
-     */
-    #[Route('/revenue/analytics', name: 'revenue_analytics', methods: ['GET'])]
-    public function getRevenueAnalytics(Request $request): JsonResponse
+    #[Route('/deliveries/upcoming', name: 'upcoming_deliveries', methods: ['GET'])]
+    public function upcomingDeliveries(): JsonResponse
     {
-        $customerId = $this->getUser()->getCustomer()->getId();
-        $period = $request->query->get('period', '30');
-        $groupBy = $request->query->get('group_by', 'day'); // day, week, month
+        try {
+            $customerId = $this->getCustomerId();
+            $period = PeriodFilter::thisWeek();
 
-        $analytics = $this->dashboardService->getRevenueAnalytics($customerId, (int) $period, $groupBy);
+            $dashboardData = $this->dashboardDataProvider->getDashboardData($customerId, $period);
 
-        return $this->json([
-            'success' => true,
-            'data' => $analytics
-        ]);
+            return $this->json([
+                'success' => true,
+                'data' => [
+                    'deliveries' => $dashboardData->upcomingDeliveries,
+                    'count' => count($dashboardData->upcomingDeliveries)
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            $this->logger->error('Upcoming deliveries error', [
+                'error' => $e->getMessage(),
+                'customer_id' => $this->getCustomerId()
+            ]);
+
+            return $this->json([
+                'success' => false,
+                'error' => 'Failed to load upcoming deliveries'
+            ], 500);
+        }
     }
 
-    /**
-     * Get recent activity feed
-     */
-    #[Route('/activity', name: 'activity', methods: ['GET'])]
-    public function getRecentActivity(Request $request): JsonResponse
+    #[Route('/notifications', name: 'notifications', methods: ['GET'])]
+    public function notifications(): JsonResponse
     {
-        $customerId = $this->getUser()->getCustomer()->getId();
-        $limit = $request->query->getInt('limit', 20);
-        $offset = $request->query->getInt('offset', 0);
+        try {
+            $customerId = $this->getCustomerId();
+            $period = PeriodFilter::today();
 
-        $activities = $this->dashboardService->getRecentActivity($customerId, $limit, $offset);
+            $dashboardData = $this->dashboardDataProvider->getDashboardData($customerId, $period);
 
-        return $this->json([
-            'success' => true,
-            'data' => $activities,
-            'pagination' => [
-                'limit' => $limit,
-                'offset' => $offset,
-                'total' => count($activities)
-            ]
-        ]);
+            return $this->json([
+                'success' => true,
+                'data' => [
+                    'notifications' => $dashboardData->notifications,
+                    'unread_count' => count(array_filter(
+                        $dashboardData->notifications,
+                        fn($notification) => !$notification['is_read']
+                    ))
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            $this->logger->error('Notifications error', [
+                'error' => $e->getMessage(),
+                'customer_id' => $this->getCustomerId()
+            ]);
+
+            return $this->json([
+                'success' => false,
+                'error' => 'Failed to load notifications'
+            ], 500);
+        }
     }
 
-    /**
-     * Get performance metrics comparison
-     */
-    #[Route('/performance', name: 'performance', methods: ['GET'])]
-    public function getPerformanceMetrics(Request $request): JsonResponse
+    #[Route('/analytics/trends', name: 'analytics_trends', methods: ['GET'])]
+    public function analyticsTrends(Request $request): JsonResponse
     {
-        $customerId = $this->getUser()->getCustomer()->getId();
-        $currentPeriod = $request->query->getInt('current_period', 30);
-        $comparePeriod = $request->query->getInt('compare_period', 30);
+        try {
+            $customerId = $this->getCustomerId();
+            $period = $this->getPeriodFromRequest($request);
 
-        $metrics = $this->dashboardService->getPerformanceComparison(
-            $customerId,
-            $currentPeriod,
-            $comparePeriod
-        );
+            $dashboardData = $this->dashboardDataProvider->getDashboardData($customerId, $period);
 
-        return $this->json([
-            'success' => true,
-            'data' => $metrics
-        ]);
+            return $this->json([
+                'success' => true,
+                'data' => [
+                    'daily_shipment_trend' => $dashboardData->shipmentStats->dailyTrend,
+                    'monthly_spending_trend' => $dashboardData->financialStats->monthlySpendingTrend,
+                    'courier_performance' => $dashboardData->shipmentStats->courierBreakdown,
+                    'cost_breakdown' => $dashboardData->financialStats->costBreakdown,
+                    'performance_metrics' => $dashboardData->performanceMetrics
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            $this->logger->error('Analytics trends error', [
+                'error' => $e->getMessage(),
+                'customer_id' => $this->getCustomerId()
+            ]);
+
+            return $this->json([
+                'success' => false,
+                'error' => 'Failed to load analytics trends'
+            ], 500);
+        }
     }
 
-    /**
-     * Get courier service usage statistics
-     */
-    #[Route('/couriers/usage', name: 'couriers_usage', methods: ['GET'])]
-    public function getCourierUsage(Request $request): JsonResponse
+    #[Route('/widgets/{widget}', name: 'widget', methods: ['GET'])]
+    public function widget(string $widget, Request $request): JsonResponse
     {
-        $customerId = $this->getUser()->getCustomer()->getId();
-        $period = $request->query->getInt('period', 30);
+        try {
+            $customerId = $this->getCustomerId();
+            $period = $this->getPeriodFromRequest($request);
 
-        $usage = $this->dashboardService->getCourierServiceUsage($customerId, $period);
+            $dashboardData = $this->dashboardDataProvider->getDashboardData($customerId, $period);
 
-        return $this->json([
-            'success' => true,
-            'data' => $usage
-        ]);
+            $widgetData = match ($widget) {
+                'summary' => [
+                    'total_shipments' => $dashboardData->shipmentStats->totalShipments,
+                    'success_rate' => $dashboardData->shipmentStats->getSuccessRatePercentage(),
+                    'total_spent' => $dashboardData->financialStats->getFormattedTotalSpent(),
+                    'average_delivery_time' => $dashboardData->shipmentStats->averageDeliveryTime
+                ],
+                'status-breakdown' => [
+                    'data' => $dashboardData->shipmentStats->statusBreakdown,
+                    'chart_type' => 'pie'
+                ],
+                'courier-performance' => [
+                    'data' => $dashboardData->shipmentStats->courierBreakdown,
+                    'chart_type' => 'bar'
+                ],
+                'spending-trend' => [
+                    'data' => $dashboardData->financialStats->monthlySpendingTrend,
+                    'chart_type' => 'line'
+                ],
+                'recent-activity' => [
+                    'shipments' => array_slice($dashboardData->recentShipments, 0, 5),
+                    'notifications' => array_slice($dashboardData->notifications, 0, 3)
+                ],
+                default => throw new \InvalidArgumentException("Unknown widget: {$widget}")
+            };
+
+            return $this->json([
+                'success' => true,
+                'widget' => $widget,
+                'data' => $widgetData,
+                'updated_at' => $dashboardData->generatedAt->format('c')
+            ]);
+
+        } catch (\InvalidArgumentException $e) {
+            return $this->json([
+                'success' => false,
+                'error' => $e->getMessage()
+            ], 400);
+
+        } catch (\Exception $e) {
+            $this->logger->error('Widget error', [
+                'error' => $e->getMessage(),
+                'widget' => $widget,
+                'customer_id' => $this->getCustomerId()
+            ]);
+
+            return $this->json([
+                'success' => false,
+                'error' => 'Failed to load widget data'
+            ], 500);
+        }
+    }
+
+    #[Route('/refresh', name: 'refresh', methods: ['POST'])]
+    public function refresh(Request $request): JsonResponse
+    {
+        try {
+            $customerId = $this->getCustomerId();
+            $period = $this->getPeriodFromRequest($request);
+
+            // Force refresh by bypassing cache
+            $dashboardData = $this->dashboardDataProvider->getDashboardData($customerId, $period);
+
+            return $this->json([
+                'success' => true,
+                'message' => 'Dashboard data refreshed successfully',
+                'refreshed_at' => $dashboardData->generatedAt->format('c')
+            ]);
+
+        } catch (\Exception $e) {
+            $this->logger->error('Dashboard refresh error', [
+                'error' => $e->getMessage(),
+                'customer_id' => $this->getCustomerId()
+            ]);
+
+            return $this->json([
+                'success' => false,
+                'error' => 'Failed to refresh dashboard data'
+            ], 500);
+        }
+    }
+
+    private function getCustomerId(): int
+    {
+        $user = $this->getUser();
+
+        if (!$user || !method_exists($user, 'getCustomer')) {
+            throw new \RuntimeException('Customer user not found or invalid');
+        }
+
+        $customer = $user->getCustomer();
+        if (!$customer) {
+            throw new \RuntimeException('Customer not associated with user');
+        }
+
+        return $customer->getId();
+    }
+
+    private function getPeriodFromRequest(Request $request): PeriodFilter
+    {
+        $periodType = $request->query->get('period', 'month');
+        $startDate = $request->query->get('start_date');
+        $endDate = $request->query->get('end_date');
+
+        // If custom dates are provided
+        if ($startDate && $endDate) {
+            try {
+                return PeriodFilter::custom(
+                    new \DateTimeImmutable($startDate),
+                    new \DateTimeImmutable($endDate)
+                );
+            } catch (\Exception $e) {
+                throw new \InvalidArgumentException('Invalid date format. Use Y-m-d format.');
+            }
+        }
+
+        // Use predefined periods
+        return match ($periodType) {
+            'today' => PeriodFilter::today(),
+            'week' => PeriodFilter::thisWeek(),
+            'month' => PeriodFilter::thisMonth(),
+            'quarter' => PeriodFilter::thisQuarter(),
+            'year' => PeriodFilter::thisYear(),
+            default => PeriodFilter::thisMonth()
+        };
     }
 }

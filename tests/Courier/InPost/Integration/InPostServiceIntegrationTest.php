@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Courier\InPost\Integration;
 
-use App\Courier\InPost\DTO\InPostShipmentRequestDTO;
-use App\Courier\InPost\Service\InPostService;
+use App\Domain\Courier\InPost\DTO\InPostShipmentRequestDTO;
+use App\Domain\Courier\InPost\Service\InPostService;
 use App\Domain\Pricing\DTO\ShipmentDTO;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;

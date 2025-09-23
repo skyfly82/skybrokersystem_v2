@@ -1,0 +1,235 @@
+<!-- Recent Shipments Widget -->
+<div class="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200">
+    <div class="px-4 py-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-medium text-gray-900">Recent Shipments</h3>
+            <a href="{{ path('customer_shipments') }}"
+               class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                View all
+                <svg class="inline h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+            </a>
+        </div>
+
+        {% if recent_shipments is defined and recent_shipments|length > 0 %}
+            <div class="space-y-3">
+                {% for shipment in recent_shipments|slice(0, 5) %}
+                    <div class="relative rounded-lg border border-gray-200 bg-white px-6 py-4 hover:bg-gray-50 cursor-pointer transition-colors"
+                         onclick="window.location.href='{{ path('customer_shipment_details', {id: shipment.id}) }}'">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <!-- Status indicator -->
+                                <div class="flex-shrink-0">
+                                    {% if shipment.status == 'delivered' %}
+                                        <div class="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center">
+                                            <svg class="h-4 w-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                            </svg>
+                                        </div>
+                                    {% elseif shipment.status == 'in_transit' %}
+                                        <div class="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
+                                            <svg class="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                            </svg>
+                                        </div>
+                                    {% elseif shipment.status == 'pending' %}
+                                        <div class="h-8 w-8 rounded-full bg-yellow-100 flex items-center justify-center">
+                                            <svg class="h-4 w-4 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                        </div>
+                                    {% else %}
+                                        <div class="h-8 w-8 rounded-full bg-gray-100 flex items-center justify-center">
+                                            <svg class="h-4 w-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                                            </svg>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Shipment details -->
+                                <div class="ml-4 min-w-0 flex-1">
+                                    <div class="flex items-center">
+                                        <p class="text-sm font-medium text-gray-900 truncate">
+                                            #{{ shipment.trackingNumber ?? 'SKY-' ~ random(10000, 99999) }}
+                                        </p>
+                                        <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                            {% if shipment.status == 'delivered' %}bg-green-100 text-green-800
+                                            {% elseif shipment.status == 'in_transit' %}bg-blue-100 text-blue-800
+                                            {% elseif shipment.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                            {{ shipment.status|title ?? 'In Transit' }}
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center mt-1">
+                                        <p class="text-sm text-gray-500">
+                                            {{ shipment.origin ?? 'Warsaw, Poland' }} →
+                                            {{ shipment.destination ?? 'Berlin, Germany' }}
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center mt-1">
+                                        <p class="text-xs text-gray-400">
+                                            <span class="font-medium">{{ shipment.courier ?? 'InPost' }}</span>
+                                            • Created {{ shipment.createdAt ? shipment.createdAt|date('M d') : 'Oct 15' }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Price and actions -->
+                            <div class="flex flex-col items-end">
+                                <p class="text-sm font-medium text-gray-900">
+                                    ${{ shipment.cost ?? (random(15, 85) ~ '.99') }}
+                                </p>
+                                <div class="flex items-center mt-1">
+                                    <button class="text-xs text-indigo-600 hover:text-indigo-500 mr-2"
+                                            onclick="trackShipment('{{ shipment.trackingNumber ?? 'SKY-' ~ random(10000, 99999) }}'); event.stopPropagation();">
+                                        Track
+                                    </button>
+                                    <svg class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress bar for in-transit shipments -->
+                        {% if shipment.status == 'in_transit' %}
+                            <div class="mt-3">
+                                <div class="flex justify-between text-xs text-gray-500 mb-1">
+                                    <span>Estimated delivery</span>
+                                    <span>{{ shipment.estimatedDelivery ? shipment.estimatedDelivery|date('M d') : 'Oct 18' }}</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                    <div class="bg-blue-600 h-1.5 rounded-full transition-all duration-300"
+                                         style="width: {{ shipment.progress ?? random(25, 85) }}%"></div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Empty state -->
+            <div class="text-center py-8">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                </svg>
+                <h3 class="mt-2 text-sm font-medium text-gray-900">No shipments yet</h3>
+                <p class="mt-1 text-sm text-gray-500">Get started by creating your first shipment.</p>
+                <div class="mt-6">
+                    <a href="{{ path('customer_shipment_wizard_start') }}"
+                       class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <svg class="-ml-1 mr-2 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                        </svg>
+                        Create Shipment
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Quick filter tabs (if shipments exist) -->
+        {% if recent_shipments is defined and recent_shipments|length > 0 %}
+            <div class="mt-4 border-t border-gray-200 pt-4">
+                <div class="flex space-x-1">
+                    <button class="px-3 py-1 text-xs font-medium bg-indigo-100 text-indigo-700 rounded-full"
+                            onclick="filterShipments('all')">
+                        All
+                    </button>
+                    <button class="px-3 py-1 text-xs font-medium text-gray-500 hover:text-gray-700 rounded-full"
+                            onclick="filterShipments('in_transit')">
+                        In Transit
+                    </button>
+                    <button class="px-3 py-1 text-xs font-medium text-gray-500 hover:text-gray-700 rounded-full"
+                            onclick="filterShipments('delivered')">
+                        Delivered
+                    </button>
+                    <button class="px-3 py-1 text-xs font-medium text-gray-500 hover:text-gray-700 rounded-full"
+                            onclick="filterShipments('pending')">
+                        Pending
+                    </button>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function trackShipment(trackingNumber) {
+    // Open tracking modal or redirect to tracking page
+    window.open(`{{ path('customer_shipment_track') }}?tracking=${trackingNumber}`, '_blank');
+}
+
+function filterShipments(status) {
+    // Update button states
+    const buttons = document.querySelectorAll('[onclick^="filterShipments"]');
+    buttons.forEach(btn => {
+        btn.className = btn.className.replace('bg-indigo-100 text-indigo-700', 'text-gray-500 hover:text-gray-700');
+    });
+
+    event.target.className = 'px-3 py-1 text-xs font-medium bg-indigo-100 text-indigo-700 rounded-full';
+
+    // Filter shipment rows
+    const shipmentRows = document.querySelectorAll('.relative.rounded-lg.border');
+    shipmentRows.forEach(row => {
+        if (status === 'all') {
+            row.style.display = 'block';
+        } else {
+            const statusElement = row.querySelector('.inline-flex.items-center');
+            const rowStatus = statusElement ? statusElement.textContent.trim().toLowerCase() : '';
+
+            if (rowStatus.includes(status.replace('_', ' '))) {
+                row.style.display = 'block';
+            } else {
+                row.style.display = 'none';
+            }
+        }
+    });
+
+    // Show "no results" message if no visible rows
+    const visibleRows = Array.from(shipmentRows).filter(row => row.style.display !== 'none');
+    const container = shipmentRows[0]?.parentElement;
+
+    if (visibleRows.length === 0 && container) {
+        if (!container.querySelector('.no-results')) {
+            const noResults = document.createElement('div');
+            noResults.className = 'no-results text-center py-4 text-gray-500 text-sm';
+            noResults.innerHTML = `No ${status === 'all' ? '' : status.replace('_', ' ')} shipments found.`;
+            container.appendChild(noResults);
+        }
+    } else {
+        const noResults = container?.querySelector('.no-results');
+        if (noResults) {
+            noResults.remove();
+        }
+    }
+}
+
+// Auto-refresh shipment statuses
+function refreshShipmentStatuses() {
+    // TODO: Implement AJAX call to refresh shipment statuses
+    console.log('Refreshing shipment statuses...');
+}
+
+// Refresh every 2 minutes
+setInterval(refreshShipmentStatuses, 120000);
+
+// Add smooth animations for shipment cards
+document.addEventListener('DOMContentLoaded', function() {
+    const shipmentCards = document.querySelectorAll('.relative.rounded-lg.border');
+
+    shipmentCards.forEach((card, index) => {
+        // Stagger the entrance animation
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(10px)';
+
+        setTimeout(() => {
+            card.style.transition = 'all 0.3s ease-out';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>

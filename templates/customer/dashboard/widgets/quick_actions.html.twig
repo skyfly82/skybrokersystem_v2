@@ -1,0 +1,314 @@
+<!-- Quick Actions Widget -->
+<div class="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200">
+    <div class="px-4 py-5 sm:p-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Quick Actions</h3>
+
+        <!-- Primary actions grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <!-- Create Shipment -->
+            <a href="{{ path('customer_shipment_wizard_start') }}"
+               class="group relative rounded-lg p-6 bg-gradient-to-br from-indigo-500 to-purple-600 text-white hover:from-indigo-600 hover:to-purple-700 transition-all duration-200 transform hover:scale-105">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-lg font-semibold">Create Shipment</p>
+                        <p class="text-sm text-indigo-100">Start shipping wizard</p>
+                    </div>
+                </div>
+                <div class="absolute top-4 right-4 opacity-20 group-hover:opacity-30 transition-opacity">
+                    <svg class="h-12 w-12" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+            </a>
+
+            <!-- Track Shipment -->
+            <div class="group relative rounded-lg p-6 bg-gradient-to-br from-green-500 to-teal-600 text-white hover:from-green-600 hover:to-teal-700 transition-all duration-200 transform hover:scale-105 cursor-pointer"
+                 onclick="openTrackingModal()">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-lg font-semibold">Track Shipment</p>
+                        <p class="text-sm text-green-100">Enter tracking number</p>
+                    </div>
+                </div>
+                <div class="absolute top-4 right-4 opacity-20 group-hover:opacity-30 transition-opacity">
+                    <svg class="h-12 w-12" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary actions list -->
+        <div class="space-y-3">
+            <div class="border-t border-gray-200 pt-4">
+                <h4 class="text-sm font-medium text-gray-900 mb-3">More Actions</h4>
+            </div>
+
+            <!-- Address Book -->
+            <a href="{{ path('customer_addresses') }}"
+               class="flex items-center p-3 rounded-lg border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-colors group">
+                <div class="flex-shrink-0">
+                    <div class="h-10 w-10 rounded-lg bg-blue-100 flex items-center justify-center group-hover:bg-blue-200 transition-colors">
+                        <svg class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="ml-4 flex-1">
+                    <p class="text-sm font-medium text-gray-900">Manage Addresses</p>
+                    <p class="text-sm text-gray-500">Add or edit shipping addresses</p>
+                </div>
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-gray-400 group-hover:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+            </a>
+
+            <!-- Download Invoice -->
+            <button onclick="downloadLatestInvoice()"
+                    class="w-full flex items-center p-3 rounded-lg border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-colors group">
+                <div class="flex-shrink-0">
+                    <div class="h-10 w-10 rounded-lg bg-yellow-100 flex items-center justify-center group-hover:bg-yellow-200 transition-colors">
+                        <svg class="h-5 w-5 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="ml-4 flex-1 text-left">
+                    <p class="text-sm font-medium text-gray-900">Download Latest Invoice</p>
+                    <p class="text-sm text-gray-500">Get your most recent billing statement</p>
+                </div>
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-gray-400 group-hover:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+            </button>
+
+            <!-- Top Up Balance -->
+            <a href="{{ path('customer_billing_topup') }}"
+               class="flex items-center p-3 rounded-lg border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-colors group">
+                <div class="flex-shrink-0">
+                    <div class="h-10 w-10 rounded-lg bg-green-100 flex items-center justify-center group-hover:bg-green-200 transition-colors">
+                        <svg class="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="ml-4 flex-1">
+                    <p class="text-sm font-medium text-gray-900">Top Up Balance</p>
+                    <p class="text-sm text-gray-500">Add funds to your account</p>
+                </div>
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-gray-400 group-hover:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+            </a>
+
+            <!-- Contact Support -->
+            <a href="{{ path('customer_support_new') }}"
+               class="flex items-center p-3 rounded-lg border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-colors group">
+                <div class="flex-shrink-0">
+                    <div class="h-10 w-10 rounded-lg bg-purple-100 flex items-center justify-center group-hover:bg-purple-200 transition-colors">
+                        <svg class="h-5 w-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="ml-4 flex-1">
+                    <p class="text-sm font-medium text-gray-900">Contact Support</p>
+                    <p class="text-sm text-gray-500">Get help with your shipments</p>
+                </div>
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-gray-400 group-hover:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+            </a>
+        </div>
+
+        <!-- Frequently used templates -->
+        <div class="mt-6 pt-4 border-t border-gray-200">
+            <div class="flex items-center justify-between mb-3">
+                <h4 class="text-sm font-medium text-gray-900">Recent Templates</h4>
+                <button class="text-xs text-indigo-600 hover:text-indigo-500"
+                        onclick="manageTemplates()">
+                    Manage
+                </button>
+            </div>
+
+            {% if recent_templates is defined and recent_templates|length > 0 %}
+                <div class="space-y-2">
+                    {% for template in recent_templates|slice(0, 3) %}
+                        <button onclick="useTemplate({{ template.id }})"
+                                class="w-full text-left p-2 rounded border border-gray-200 hover:bg-gray-50 transition-colors">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">{{ template.name }}</p>
+                                    <p class="text-xs text-gray-500">{{ template.route ?? 'Warsaw → Berlin' }}</p>
+                                </div>
+                                <div class="text-xs text-gray-400">
+                                    Used {{ template.usage_count ?? random(3, 15) }} times
+                                </div>
+                            </div>
+                        </button>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-3">
+                    <p class="text-sm text-gray-500">No templates saved yet</p>
+                    <p class="text-xs text-gray-400 mt-1">Templates will appear here after creating shipments</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Tracking Modal -->
+<div id="tracking-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+            <div class="absolute inset-0 bg-gray-500 opacity-75" onclick="closeTrackingModal()"></div>
+        </div>
+
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="sm:flex sm:items-start">
+                    <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-green-100 sm:mx-0 sm:h-10 sm:w-10">
+                        <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left flex-1">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900">Track Shipment</h3>
+                        <div class="mt-4">
+                            <label for="tracking-input" class="block text-sm font-medium text-gray-700">Tracking Number</label>
+                            <input type="text"
+                                   id="tracking-input"
+                                   class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                   placeholder="SKY-12345 or external tracking number"
+                                   onkeypress="if(event.key==='Enter') trackShipmentFromModal()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <button type="button"
+                        onclick="trackShipmentFromModal()"
+                        class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm">
+                    Track
+                </button>
+                <button type="button"
+                        onclick="closeTrackingModal()"
+                        class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openTrackingModal() {
+    document.getElementById('tracking-modal').classList.remove('hidden');
+    document.getElementById('tracking-input').focus();
+}
+
+function closeTrackingModal() {
+    document.getElementById('tracking-modal').classList.add('hidden');
+    document.getElementById('tracking-input').value = '';
+}
+
+function trackShipmentFromModal() {
+    const trackingNumber = document.getElementById('tracking-input').value.trim();
+    if (trackingNumber) {
+        closeTrackingModal();
+        window.open(`{{ path('customer_shipment_track') }}?tracking=${encodeURIComponent(trackingNumber)}`, '_blank');
+    } else {
+        alert('Please enter a tracking number');
+    }
+}
+
+function downloadLatestInvoice() {
+    // Show loading state
+    showLoading();
+
+    // Simulate download
+    setTimeout(() => {
+        hideLoading();
+        // In real implementation, this would trigger actual download
+        const link = document.createElement('a');
+        link.href = '{{ path("customer_invoice_download_latest") }}';
+        link.download = 'invoice-latest.pdf';
+        link.click();
+    }, 1000);
+}
+
+function useTemplate(templateId) {
+    // Redirect to shipment wizard with template
+    window.location.href = `{{ path('customer_shipment_wizard_start') }}?template=${templateId}`;
+}
+
+function manageTemplates() {
+    window.location.href = '{{ path("customer_templates") }}';
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+    // Ctrl/Cmd + Shift + N for new shipment
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'N') {
+        e.preventDefault();
+        window.location.href = '{{ path("customer_shipment_wizard_start") }}';
+    }
+
+    // Ctrl/Cmd + Shift + T for tracking
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'T') {
+        e.preventDefault();
+        openTrackingModal();
+    }
+});
+
+// Add usage analytics
+document.addEventListener('DOMContentLoaded', function() {
+    const quickActionButtons = document.querySelectorAll('[onclick], a[href]');
+
+    quickActionButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Track which quick actions are used most
+            const action = this.textContent.trim() || this.getAttribute('onclick') || this.href;
+            console.log('Quick action used:', action);
+
+            // Could send analytics data here
+        });
+    });
+
+    // Auto-focus tracking input when modal opens
+    const modal = document.getElementById('tracking-modal');
+    const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                if (!modal.classList.contains('hidden')) {
+                    setTimeout(() => {
+                        document.getElementById('tracking-input').focus();
+                    }, 100);
+                }
+            }
+        });
+    });
+
+    observer.observe(modal, { attributes: true });
+});
+</script>

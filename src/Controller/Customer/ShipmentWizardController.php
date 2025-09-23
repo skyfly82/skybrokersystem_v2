@@ -7,7 +7,7 @@ namespace App\Controller\Customer;
 use App\Service\Shipment\ShipmentWizardService;
 use App\Service\Shipment\PricingCalculatorService;
 use App\Service\AddressBook\AddressBookService;
-use App\Service\InPost\InPostService;
+use App\Domain\Courier\InPost\Service\InPostService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;

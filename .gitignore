@@ -23,3 +23,6 @@
 /config/jwt/*.pem
 ###< lexik/jwt-authentication-bundle ###
 /.others
+
+# Local BL Paczka WooCommerce plugin sandbox
+blpaczka-woocommerce/

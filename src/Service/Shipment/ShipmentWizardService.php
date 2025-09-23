@@ -10,7 +10,7 @@ use App\Repository\ShipmentRepository;
 use App\Repository\OrderRepository;
 use App\Repository\CustomerRepository;
 use App\Service\Shipment\PricingCalculatorService;
-use App\Service\InPost\InPostService;
+use App\Domain\Courier\InPost\Service\InPostService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 

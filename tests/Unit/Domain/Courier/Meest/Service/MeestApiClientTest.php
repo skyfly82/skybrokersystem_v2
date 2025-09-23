@@ -588,4 +588,203 @@ class MeestApiClientTest extends TestCase
             MeestShipmentType::STANDARD
         );
     }
+
+    /**
+     * Test authentication with test credentials from correspondence
+     */
+    public function testAuthenticationWithTestCredentials(): void
+    {
+        // Use the exact test credentials from correspondence
+        $testCredentials = new MeestCredentials(
+            'BLPAMST',
+            'h+gl3P3(Wl',
+            'https://api.meest.com'
+        );
+
+        $testApiClient = new MeestApiClient(
+            $this->httpClient,
+            $this->logger,
+            $testCredentials,
+            $this->cache
+        );
+
+        $mockResponse = $this->createMock(ResponseInterface::class);
+        $mockResponse->method('toArray')->willReturn([
+            'access_token' => 'test-token-blpamst',
+            'token_type' => 'Bearer',
+            'expires_in' => 3600
+        ]);
+
+        $this->httpClient
+            ->expects($this->once())
+            ->method('request')
+            ->with(
+                'POST',
+                'https://api.meest.com/v2/api/auth',
+                $this->callback(function ($options) {
+                    $this->assertArrayHasKey('json', $options);
+                    $payload = $options['json'];
+                    $this->assertEquals('BLPAMST', $payload['username']);
+                    $this->assertEquals('h+gl3P3(Wl', $payload['password']);
+                    return true;
+                })
+            )
+            ->willReturn($mockResponse);
+
+        $authResponse = $testApiClient->authenticate();
+
+        $this->assertEquals('test-token-blpamst', $authResponse->accessToken);
+    }
+
+    /**
+     * Test creating shipments to all supported countries
+     */
+    public function testCreateShipmentToAllSupportedCountries(): void
+    {
+        $this->mockSuccessfulAuthentication();
+
+        $supportedCountries = [
+            ['code' => 'US', 'currency' => 'USD'],
+            ['code' => 'CA', 'currency' => 'CAD'],
+            ['code' => 'GB', 'currency' => 'GBP'],
+            ['code' => 'DE', 'currency' => 'EUR'],
+            ['code' => 'AU', 'currency' => 'AUD']
+        ];
+
+        foreach ($supportedCountries as $country) {
+            $sender = new MeestAddress(
+                'Jan',
+                'Kowalski',
+                '+48123456789',
+                'jan@example.com',
+                MeestCountry::POLAND,
+                'Warsaw',
+                'ul. Testowa 1',
+                '00-001'
+            );
+
+            $recipient = new MeestAddress(
+                'Test',
+                'Recipient',
+                '+1234567890',
+                'test@example.com',
+                MeestCountry::from($country['code']),
+                'Test City',
+                'Test Address',
+                '12345'
+            );
+
+            $parcel = new MeestParcel(
+                weight: 1.0,
+                length: 10.0,
+                width: 10.0,
+                height: 10.0,
+                value: 50.0,
+                currency: $country['currency'],
+                contents: 'Test goods'
+            );
+
+            $request = new MeestShipmentRequestDTO(
+                $sender,
+                $recipient,
+                $parcel,
+                MeestShipmentType::STANDARD
+            );
+
+            $mockResponse = $this->createMock(ResponseInterface::class);
+            $mockResponse->method('toArray')->willReturn([
+                'tracking_number' => 'TEST' . $country['code'] . '123456789',
+                'shipment_id' => 'SHIP-' . $country['code'],
+                'status' => 'created',
+                'total_cost' => 25.00,
+                'currency' => $country['currency']
+            ]);
+
+            $this->httpClient
+                ->expects($this->exactly(2))
+                ->method('request')
+                ->willReturnCallback(function ($method, $url, $options) use ($mockResponse) {
+                    if (str_contains($url, '/auth')) {
+                        return $this->createAuthResponse();
+                    }
+                    return $mockResponse;
+                });
+
+            $result = $this->apiClient->createShipment($request);
+
+            $this->assertEquals('TEST' . $country['code'] . '123456789', $result->trackingNumber);
+            $this->assertEquals($country['currency'], $result->currency);
+
+            // Reset mock expectations for next iteration
+            $this->setUp();
+        }
+    }
+
+    /**
+     * Test specific error message handling for "Non-unique parcel number"
+     */
+    public function testSpecificNonUniqueParcelNumberErrorMessage(): void
+    {
+        $this->mockSuccessfulAuthentication();
+
+        $request = $this->createSampleShipmentRequest();
+
+        $mockResponse = $this->createMock(ResponseInterface::class);
+        $mockResponse->method('getStatusCode')->willReturn(409);
+        $mockResponse->method('toArray')->willReturn([
+            'error' => 'Non-unique parcel number',
+            'message' => 'Parcel number BLP68A82A025DBC2PLTEST01 already exists in the system. Please use a different reference or wait before retrying.',
+            'code' => 'DUPLICATE_PARCEL_NUMBER',
+            'details' => [
+                'existing_parcel' => 'BLP68A82A025DBC2PLTEST01',
+                'created_date' => '2024-01-12T09:15:00Z'
+            ]
+        ]);
+
+        $this->httpClient
+            ->expects($this->exactly(2))
+            ->method('request')
+            ->willReturnCallback(function ($method, $url, $options) use ($mockResponse) {
+                if (str_contains($url, '/auth')) {
+                    return $this->createAuthResponse();
+                }
+                return $mockResponse;
+            });
+
+        $this->expectException(MeestIntegrationException::class);
+        $this->expectExceptionMessage('Non-unique parcel number');
+        $this->expectExceptionCode(409);
+
+        $this->apiClient->createShipment($request);
+    }
+
+    /**
+     * Test cache functionality with expired tokens
+     */
+    public function testCacheWithExpiredTokens(): void
+    {
+        $expiredAuth = new MeestAuthResponseDTO('expired-token', 'Bearer', -3600); // Expired
+
+        $this->cache
+            ->expects($this->once())
+            ->method('get')
+            ->with('meest_auth_token')
+            ->willReturn($expiredAuth);
+
+        // Should make new auth request since cached token is expired
+        $mockResponse = $this->createMock(ResponseInterface::class);
+        $mockResponse->method('toArray')->willReturn([
+            'access_token' => 'new-token',
+            'token_type' => 'Bearer',
+            'expires_in' => 3600
+        ]);
+
+        $this->httpClient
+            ->expects($this->once())
+            ->method('request')
+            ->willReturn($mockResponse);
+
+        $result = $this->apiClient->authenticate();
+        $this->assertEquals('new-token', $result->accessToken);
+    }
 }

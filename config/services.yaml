@@ -24,7 +24,7 @@ services:
     # please note that last definitions always *replace* previous ones
     
     # InPost API Client
-    App\Service\InPostApiClient:
+    App\Domain\Courier\InPost\Service\InPostApiClient:
         autowire: false
         arguments:
             - '@http_client'
@@ -74,15 +74,16 @@ services:
             - { name: 'monolog.logger', channel: 'secrets' }
 
     # InPost Services
-    App\Courier\InPost\Service\InPostService:
-        arguments:
-            $environment: 'sandbox'
+    App\Domain\Courier\InPost\Service\InPostServiceInterface:
+        alias: App\Domain\Courier\InPost\Service\InPostService
+
+    App\Domain\Courier\InPost\Service\InPostService:
         tags:
             - { name: 'courier.service', alias: 'inpost' }
 
-    App\Courier\InPost\Service\InPostShipmentService:
+    App\Domain\Courier\InPost\Service\InPostShipmentService:
         arguments:
-            - '@App\Service\InPostApiClient'
+            - '@App\Domain\Courier\InPost\Service\InPostApiClient'
             - '@App\Repository\ShipmentRepository'
             - '@doctrine.orm.entity_manager'
             - '@monolog.logger'
@@ -368,3 +369,48 @@ services:
             $mlPredictionService: '@App\Domain\Courier\Meest\Service\MeestMLPredictionService'
         tags:
             - { name: 'console.command' }
+
+    # Customer Dashboard Services
+    App\Domain\Customer\Dashboard\Service\DashboardStatisticsCalculator:
+        arguments:
+            - '@App\Repository\ShipmentRepository'
+            - '@App\Repository\OrderRepository'
+        tags:
+            - { name: 'monolog.logger', channel: 'dashboard' }
+
+    App\Domain\Customer\Dashboard\Service\DashboardDataProvider:
+        arguments:
+            - '@App\Domain\Customer\Dashboard\Service\DashboardStatisticsCalculator'
+            - '@App\Repository\ShipmentRepository'
+            - '@App\Repository\NotificationRepository'
+            - '@cache.app'
+        tags:
+            - { name: 'monolog.logger', channel: 'dashboard' }
+
+    # Dashboard Cache Service
+    App\Service\Cache\DashboardCacheService:
+        arguments:
+            - '@cache.app'
+        tags:
+            - { name: 'monolog.logger', channel: 'dashboard_cache' }
+
+    # Dashboard Security
+    App\Security\CustomerDashboardVoter:
+        tags:
+            - { name: 'security.voter' }
+
+    # Dashboard Event Listeners
+    App\EventListener\DashboardSecurityListener:
+        arguments:
+            - '@security.authorization_checker'
+            - '@security.helper'
+            - '@monolog.logger'
+        tags:
+            - { name: 'monolog.logger', channel: 'dashboard_security' }
+
+    App\EventListener\DashboardCacheInvalidationListener:
+        arguments:
+            - '@App\Service\Cache\DashboardCacheService'
+            - '@monolog.logger'
+        tags:
+            - { name: 'monolog.logger', channel: 'dashboard_cache' }

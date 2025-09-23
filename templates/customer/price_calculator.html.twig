@@ -1,0 +1,530 @@
+{% extends 'customer/layout/base.html.twig' %}
+
+{% block title %}Price Calculator - SkyBroker{% endblock %}
+{% block page_title %}Price Calculator{% endblock %}
+{% block mobile_title %}Price Calculator{% endblock %}
+
+{% block breadcrumb %}
+    <li>
+        <div class="flex items-center">
+            <a href="{{ path('customer_dashboard') }}"
+               class="text-gray-400 hover:text-gray-500">
+                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+                </svg>
+                <span class="sr-only">Home</span>
+            </a>
+        </div>
+    </li>
+    <li>
+        <div class="flex items-center">
+            <svg class="h-5 w-5 text-gray-300 mx-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 111.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+            </svg>
+            <span class="text-gray-500 text-sm font-medium">Price Calculator</span>
+        </div>
+    </li>
+{% endblock %}
+
+{% block content %}
+    <div class="max-w-4xl mx-auto">
+        <!-- Header Section -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">Shipping Price Calculator</h1>
+            <p class="mt-2 text-lg text-gray-600">Get instant pricing for your shipments across multiple carriers</p>
+        </div>
+
+        <!-- Calculator Form -->
+        <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+            <div class="p-6">
+                <form id="priceCalculatorForm" class="space-y-6">
+                    <!-- Route Selection -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- From Address -->
+                        <div>
+                            <label for="fromAddress" class="block text-sm font-medium text-gray-700 mb-2">
+                                <svg class="inline h-4 w-4 mr-1 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                From
+                            </label>
+                            <input type="text"
+                                   id="fromAddress"
+                                   name="fromAddress"
+                                   class="block w-full rounded-lg border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                                   placeholder="Enter pickup address..."
+                                   autocomplete="off">
+                            <div id="fromSuggestions" class="hidden absolute z-10 w-full bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto"></div>
+                        </div>
+
+                        <!-- To Address -->
+                        <div>
+                            <label for="toAddress" class="block text-sm font-medium text-gray-700 mb-2">
+                                <svg class="inline h-4 w-4 mr-1 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                To
+                            </label>
+                            <input type="text"
+                                   id="toAddress"
+                                   name="toAddress"
+                                   class="block w-full rounded-lg border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                                   placeholder="Enter delivery address..."
+                                   autocomplete="off">
+                            <div id="toSuggestions" class="hidden absolute z-10 w-full bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto"></div>
+                        </div>
+                    </div>
+
+                    <!-- Package Details -->
+                    <div class="border-t border-gray-200 pt-6">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Package Details</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <!-- Weight -->
+                            <div>
+                                <label for="weight" class="block text-sm font-medium text-gray-700 mb-2">Weight</label>
+                                <div class="relative">
+                                    <input type="number"
+                                           id="weight"
+                                           name="weight"
+                                           min="0.1"
+                                           step="0.1"
+                                           class="block w-full pr-12 rounded-lg border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                                           placeholder="0.0">
+                                    <div class="absolute inset-y-0 right-0 flex items-center">
+                                        <select id="weightUnit" name="weightUnit" class="h-full py-0 pl-2 pr-7 border-transparent bg-transparent text-gray-500 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                                            <option value="kg">kg</option>
+                                            <option value="lb">lb</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Dimensions -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Dimensions (L×W×H)</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <input type="number"
+                                           id="length"
+                                           name="length"
+                                           min="1"
+                                           class="block w-full rounded-lg border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                                           placeholder="L">
+                                    <input type="number"
+                                           id="width"
+                                           name="width"
+                                           min="1"
+                                           class="block w-full rounded-lg border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                                           placeholder="W">
+                                    <input type="number"
+                                           id="height"
+                                           name="height"
+                                           min="1"
+                                           class="block w-full rounded-lg border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                                           placeholder="H">
+                                </div>
+                                <div class="mt-1">
+                                    <select id="dimensionUnit" name="dimensionUnit" class="text-xs border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="cm">cm</option>
+                                        <option value="in">inches</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Package Type -->
+                            <div>
+                                <label for="packageType" class="block text-sm font-medium text-gray-700 mb-2">Package Type</label>
+                                <select id="packageType"
+                                        name="packageType"
+                                        class="block w-full rounded-lg border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="package">Package</option>
+                                    <option value="envelope">Envelope</option>
+                                    <option value="box">Box</option>
+                                    <option value="pallet">Pallet</option>
+                                    <option value="tube">Tube</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Service Options -->
+                    <div class="border-t border-gray-200 pt-6">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Service Options</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Service Speed -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Delivery Speed</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="serviceSpeed" value="standard" checked class="text-indigo-600 focus:ring-indigo-500">
+                                        <span class="ml-2 text-sm text-gray-700">Standard (3-5 business days)</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="serviceSpeed" value="express" class="text-indigo-600 focus:ring-indigo-500">
+                                        <span class="ml-2 text-sm text-gray-700">Express (1-2 business days)</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="serviceSpeed" value="overnight" class="text-indigo-600 focus:ring-indigo-500">
+                                        <span class="ml-2 text-sm text-gray-700">Overnight (Next business day)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Additional Services -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Additional Services</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" name="insurance" value="1" class="text-indigo-600 focus:ring-indigo-500">
+                                        <span class="ml-2 text-sm text-gray-700">Insurance</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" name="signature" value="1" class="text-indigo-600 focus:ring-indigo-500">
+                                        <span class="ml-2 text-sm text-gray-700">Signature Required</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" name="saturdayDelivery" value="1" class="text-indigo-600 focus:ring-indigo-500">
+                                        <span class="ml-2 text-sm text-gray-700">Saturday Delivery</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Calculate Button -->
+                    <div class="border-t border-gray-200 pt-6">
+                        <button type="submit"
+                                id="calculateBtn"
+                                class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <svg class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span>Calculate Shipping Rates</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="mt-8 hidden">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Available Shipping Options</h2>
+            <div id="resultsContainer" class="space-y-4">
+                <!-- Results will be populated here -->
+            </div>
+        </div>
+
+        <!-- Recent Calculations -->
+        <div class="mt-8">
+            <div class="bg-white shadow-sm rounded-lg">
+                <div class="p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Recent Calculations</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100" onclick="loadRecentCalculation(1)">
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">Warsaw → Berlin</p>
+                                <p class="text-xs text-gray-500">2.5kg • 30×20×15cm • Standard</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-medium text-indigo-600">$24.99</p>
+                                <p class="text-xs text-gray-500">2 hours ago</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100" onclick="loadRecentCalculation(2)">
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">London → Paris</p>
+                                <p class="text-xs text-gray-500">1.2kg • 25×15×10cm • Express</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-medium text-indigo-600">$18.50</p>
+                                <p class="text-xs text-gray-500">Yesterday</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Quote Modal -->
+    <div id="quickQuoteModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75" onclick="closeQuickQuote()"></div>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Create Shipment</h3>
+                    <p class="text-sm text-gray-600 mb-4">Would you like to create a shipment with these details?</p>
+                    <div id="quickQuoteDetails" class="bg-gray-50 rounded-lg p-4 mb-4">
+                        <!-- Quote details will be inserted here -->
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button"
+                            onclick="createShipmentFromQuote()"
+                            class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
+                        Create Shipment
+                    </button>
+                    <button type="button"
+                            onclick="closeQuickQuote()"
+                            class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // Price Calculator Logic
+        let selectedQuote = null;
+
+        document.getElementById('priceCalculatorForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            calculateShippingRates();
+        });
+
+        function calculateShippingRates() {
+            const form = document.getElementById('priceCalculatorForm');
+            const formData = new FormData(form);
+            const calculateBtn = document.getElementById('calculateBtn');
+            const spinner = calculateBtn.querySelector('svg');
+            const text = calculateBtn.querySelector('span');
+
+            // Show loading state
+            calculateBtn.disabled = true;
+            spinner.classList.remove('hidden');
+            text.textContent = 'Calculating...';
+
+            // Simulate API call
+            setTimeout(() => {
+                // Mock results
+                const results = [
+                    {
+                        carrier: 'InPost',
+                        service: 'Standard',
+                        price: 24.99,
+                        deliveryTime: '3-5 business days',
+                        logo: '/images/carriers/inpost.png',
+                        features: ['Tracking included', 'Insurance up to $100'],
+                        rating: 4.5
+                    },
+                    {
+                        carrier: 'DHL',
+                        service: 'Express',
+                        price: 45.50,
+                        deliveryTime: '1-2 business days',
+                        logo: '/images/carriers/dhl.png',
+                        features: ['Tracking included', 'Insurance up to $500', 'Signature required'],
+                        rating: 4.8
+                    },
+                    {
+                        carrier: 'UPS',
+                        service: 'Ground',
+                        price: 28.75,
+                        deliveryTime: '2-4 business days',
+                        logo: '/images/carriers/ups.png',
+                        features: ['Tracking included', 'Insurance up to $200'],
+                        rating: 4.3
+                    }
+                ];
+
+                displayResults(results);
+
+                // Reset button
+                calculateBtn.disabled = false;
+                spinner.classList.add('hidden');
+                text.textContent = 'Calculate Shipping Rates';
+            }, 2000);
+        }
+
+        function displayResults(results) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsContainer = document.getElementById('resultsContainer');
+
+            resultsContainer.innerHTML = '';
+
+            results.forEach((result, index) => {
+                const resultCard = createResultCard(result, index);
+                resultsContainer.appendChild(resultCard);
+            });
+
+            resultsSection.classList.remove('hidden');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function createResultCard(result, index) {
+            const card = document.createElement('div');
+            card.className = 'bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-shadow cursor-pointer';
+            card.onclick = () => selectQuote(result, index);
+
+            card.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-16 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                            <span class="text-xs font-bold text-gray-600">${result.carrier}</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">${result.carrier} ${result.service}</h3>
+                            <p class="text-sm text-gray-600">${result.deliveryTime}</p>
+                            <div class="flex items-center mt-1">
+                                ${generateStars(result.rating)}
+                                <span class="ml-2 text-sm text-gray-500">${result.rating}/5</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-indigo-600">$${result.price}</div>
+                        <button class="mt-2 px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition-colors" onclick="event.stopPropagation(); selectQuote(${JSON.stringify(result).replace(/"/g, '&quot;')}, ${index})">
+                            Select
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-200">
+                    <h4 class="text-sm font-medium text-gray-900 mb-2">Features included:</h4>
+                    <ul class="space-y-1">
+                        ${result.features.map(feature => `<li class="text-sm text-gray-600 flex items-center">
+                            <svg class="h-4 w-4 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            ${feature}
+                        </li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            return card;
+        }
+
+        function generateStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 !== 0;
+            let stars = '';
+
+            for (let i = 0; i < fullStars; i++) {
+                stars += '<svg class="h-4 w-4 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>';
+            }
+
+            if (hasHalfStar) {
+                stars += '<svg class="h-4 w-4 text-yellow-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" clip-path="polygon(0 0, 50% 0, 50% 100%, 0 100%)"/></svg>';
+            }
+
+            return stars;
+        }
+
+        function selectQuote(quote, index) {
+            selectedQuote = quote;
+
+            // Update quote details in modal
+            const detailsContainer = document.getElementById('quickQuoteDetails');
+            detailsContainer.innerHTML = `
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-medium">${quote.carrier} ${quote.service}</span>
+                    <span class="text-lg font-bold text-indigo-600">$${quote.price}</span>
+                </div>
+                <div class="text-sm text-gray-600">
+                    <p>Delivery: ${quote.deliveryTime}</p>
+                    <p>From: ${document.getElementById('fromAddress').value}</p>
+                    <p>To: ${document.getElementById('toAddress').value}</p>
+                </div>
+            `;
+
+            // Show modal
+            document.getElementById('quickQuoteModal').classList.remove('hidden');
+        }
+
+        function closeQuickQuote() {
+            document.getElementById('quickQuoteModal').classList.add('hidden');
+            selectedQuote = null;
+        }
+
+        function createShipmentFromQuote() {
+            if (!selectedQuote) return;
+
+            // Collect form data
+            const formData = new FormData(document.getElementById('priceCalculatorForm'));
+            const shipmentData = {
+                ...Object.fromEntries(formData),
+                selectedQuote: selectedQuote
+            };
+
+            // Store in session and redirect to shipment wizard
+            sessionStorage.setItem('calculatorData', JSON.stringify(shipmentData));
+            window.location.href = '{{ path("customer_shipment_wizard_start") }}?from_calculator=1';
+        }
+
+        function loadRecentCalculation(id) {
+            // Simulate loading a recent calculation
+            const recentCalculations = {
+                1: {
+                    fromAddress: 'Warsaw, Poland',
+                    toAddress: 'Berlin, Germany',
+                    weight: '2.5',
+                    length: '30',
+                    width: '20',
+                    height: '15'
+                },
+                2: {
+                    fromAddress: 'London, UK',
+                    toAddress: 'Paris, France',
+                    weight: '1.2',
+                    length: '25',
+                    width: '15',
+                    height: '10'
+                }
+            };
+
+            const calculation = recentCalculations[id];
+            if (calculation) {
+                // Populate form
+                Object.keys(calculation).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = calculation[key];
+                    }
+                });
+
+                // Scroll to form
+                document.getElementById('priceCalculatorForm').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Address autocomplete (simplified)
+        function setupAddressAutocomplete() {
+            const fromInput = document.getElementById('fromAddress');
+            const toInput = document.getElementById('toAddress');
+
+            [fromInput, toInput].forEach(input => {
+                input.addEventListener('input', function() {
+                    // Implement address autocomplete here
+                    // This would typically integrate with Google Places API or similar
+                });
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setupAddressAutocomplete();
+
+            // Check if coming from a previous calculation
+            const calculatorData = sessionStorage.getItem('calculatorData');
+            if (calculatorData) {
+                const data = JSON.parse(calculatorData);
+                // Populate form with saved data
+                Object.keys(data).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element && key !== 'selectedQuote') {
+                        element.value = data[key];
+                    }
+                });
+                sessionStorage.removeItem('calculatorData');
+            }
+        });
+    </script>
+{% endblock %}

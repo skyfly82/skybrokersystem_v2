@@ -1,0 +1,402 @@
+<!-- Notifications Widget -->
+<div class="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200">
+    <div class="px-4 py-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-medium text-gray-900">Notifications</h3>
+            <div class="flex items-center space-x-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                    {{ unread_count ?? 3 }} new
+                </span>
+                <button onclick="markAllAsRead()"
+                        class="text-xs text-indigo-600 hover:text-indigo-500">
+                    Mark all read
+                </button>
+            </div>
+        </div>
+
+        {% if notifications is defined and notifications|length > 0 %}
+            <div class="space-y-3" id="notifications-list">
+                {% for notification in notifications|slice(0, 5) %}
+                    <div class="notification-item {{ notification.read ? '' : 'unread' }} flex items-start p-3 rounded-lg border {{ notification.read ? 'border-gray-200 bg-white' : 'border-blue-200 bg-blue-50' }} hover:bg-gray-50 cursor-pointer transition-colors"
+                         onclick="handleNotificationClick({{ notification.id }}, '{{ notification.action_url ?? '#' }}')">
+
+                        <!-- Notification icon -->
+                        <div class="flex-shrink-0">
+                            {% if notification.type == 'shipment_delivered' %}
+                                <div class="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center">
+                                    <svg class="h-4 w-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                            {% elseif notification.type == 'shipment_issue' %}
+                                <div class="h-8 w-8 rounded-full bg-red-100 flex items-center justify-center">
+                                    <svg class="h-4 w-4 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                            {% elseif notification.type == 'balance_low' %}
+                                <div class="h-8 w-8 rounded-full bg-yellow-100 flex items-center justify-center">
+                                    <svg class="h-4 w-4 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                            {% elseif notification.type == 'system_update' %}
+                                <div class="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
+                                    <svg class="h-4 w-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                            {% else %}
+                                <div class="h-8 w-8 rounded-full bg-gray-100 flex items-center justify-center">
+                                    <svg class="h-4 w-4 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Notification content -->
+                        <div class="ml-3 flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-900">
+                                {{ notification.title ?? 'Shipment Update' }}
+                            </p>
+                            <p class="text-sm text-gray-500 mt-1">
+                                {{ notification.message ?? 'Your shipment #SKY-12345 has been delivered successfully.' }}
+                            </p>
+                            <div class="flex items-center mt-2">
+                                <p class="text-xs text-gray-400">
+                                    {{ notification.created_at ? notification.created_at|date('M d, g:i A') : '5 minutes ago' }}
+                                </p>
+                                {% if notification.action_text %}
+                                    <span class="mx-2 text-gray-300">•</span>
+                                    <button class="text-xs text-indigo-600 hover:text-indigo-500 font-medium">
+                                        {{ notification.action_text }}
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Unread indicator -->
+                        {% if not notification.read %}
+                            <div class="flex-shrink-0 ml-2">
+                                <div class="h-2 w-2 bg-blue-500 rounded-full"></div>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Mock notifications for demo -->
+            <div class="space-y-3" id="notifications-list">
+                <div class="notification-item unread flex items-start p-3 rounded-lg border border-blue-200 bg-blue-50 hover:bg-gray-50 cursor-pointer transition-colors"
+                     onclick="handleNotificationClick(1, '{{ path('customer_shipment_details', {id: 12345}) }}')">
+                    <div class="flex-shrink-0">
+                        <div class="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center">
+                            <svg class="h-4 w-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-3 flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900">Shipment Delivered</p>
+                        <p class="text-sm text-gray-500 mt-1">Your shipment #SKY-12345 has been delivered successfully.</p>
+                        <div class="flex items-center mt-2">
+                            <p class="text-xs text-gray-400">5 minutes ago</p>
+                            <span class="mx-2 text-gray-300">•</span>
+                            <button class="text-xs text-indigo-600 hover:text-indigo-500 font-medium">View Details</button>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0 ml-2">
+                        <div class="h-2 w-2 bg-blue-500 rounded-full"></div>
+                    </div>
+                </div>
+
+                <div class="notification-item unread flex items-start p-3 rounded-lg border border-blue-200 bg-blue-50 hover:bg-gray-50 cursor-pointer transition-colors"
+                     onclick="handleNotificationClick(2, '{{ path('customer_billing_topup') }}')">
+                    <div class="flex-shrink-0">
+                        <div class="h-8 w-8 rounded-full bg-yellow-100 flex items-center justify-center">
+                            <svg class="h-4 w-4 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-3 flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900">Low Account Balance</p>
+                        <p class="text-sm text-gray-500 mt-1">Your account balance is running low. Consider topping up.</p>
+                        <div class="flex items-center mt-2">
+                            <p class="text-xs text-gray-400">2 hours ago</p>
+                            <span class="mx-2 text-gray-300">•</span>
+                            <button class="text-xs text-indigo-600 hover:text-indigo-500 font-medium">Top Up</button>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0 ml-2">
+                        <div class="h-2 w-2 bg-blue-500 rounded-full"></div>
+                    </div>
+                </div>
+
+                <div class="notification-item flex items-start p-3 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 cursor-pointer transition-colors"
+                     onclick="handleNotificationClick(3, '{{ path('customer_shipment_details', {id: 12344}) }}')">
+                    <div class="flex-shrink-0">
+                        <div class="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
+                            <svg class="h-4 w-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-3 flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900">Shipment In Transit</p>
+                        <p class="text-sm text-gray-500 mt-1">Your shipment #SKY-12344 is now in transit to Berlin.</p>
+                        <div class="flex items-center mt-2">
+                            <p class="text-xs text-gray-400">1 day ago</p>
+                            <span class="mx-2 text-gray-300">•</span>
+                            <button class="text-xs text-indigo-600 hover:text-indigo-500 font-medium">Track</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="notification-item flex items-start p-3 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 cursor-pointer transition-colors"
+                     onclick="handleNotificationClick(4, '{{ path('customer_support_tickets') }}')">
+                    <div class="flex-shrink-0">
+                        <div class="h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center">
+                            <svg class="h-4 w-4 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-3 flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900">Support Ticket Update</p>
+                        <p class="text-sm text-gray-500 mt-1">Your support ticket #1234 has been resolved.</p>
+                        <div class="flex items-center mt-2">
+                            <p class="text-xs text-gray-400">2 days ago</p>
+                            <span class="mx-2 text-gray-300">•</span>
+                            <button class="text-xs text-indigo-600 hover:text-indigo-500 font-medium">View Ticket</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- View all notifications -->
+        <div class="mt-4 pt-4 border-t border-gray-200">
+            <a href="{{ path('customer_notifications') }}"
+               class="w-full text-center block px-4 py-2 text-sm text-indigo-600 hover:text-indigo-500 font-medium">
+                View All Notifications
+                <svg class="inline h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+            </a>
+        </div>
+
+        <!-- Notification preferences -->
+        <div class="mt-4 pt-4 border-t border-gray-200">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h4 class="text-sm font-medium text-gray-900">Email Notifications</h4>
+                    <p class="text-xs text-gray-500">Get notified about important updates</p>
+                </div>
+                <button type="button"
+                        onclick="toggleEmailNotifications()"
+                        class="relative inline-flex flex-shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer transition-colors ease-in-out duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 {{ email_notifications_enabled ?? true ? 'bg-indigo-600' : 'bg-gray-200' }}"
+                        id="email-notifications-toggle">
+                    <span class="sr-only">Enable email notifications</span>
+                    <span class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transform ring-0 transition ease-in-out duration-200 {{ email_notifications_enabled ?? true ? 'translate-x-5' : 'translate-x-0' }}"
+                          id="email-notifications-indicator"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function handleNotificationClick(notificationId, actionUrl) {
+    // Mark notification as read
+    markNotificationAsRead(notificationId);
+
+    // Navigate to action URL if provided
+    if (actionUrl && actionUrl !== '#') {
+        window.location.href = actionUrl;
+    }
+}
+
+function markNotificationAsRead(notificationId) {
+    // Update UI immediately
+    const notificationElement = document.querySelector(`[onclick*="handleNotificationClick(${notificationId}"]`);
+    if (notificationElement) {
+        notificationElement.classList.remove('unread', 'border-blue-200', 'bg-blue-50');
+        notificationElement.classList.add('border-gray-200', 'bg-white');
+
+        // Remove unread indicator
+        const unreadDot = notificationElement.querySelector('.h-2.w-2.bg-blue-500');
+        if (unreadDot) {
+            unreadDot.remove();
+        }
+    }
+
+    // Update unread count
+    const unreadCountElement = document.querySelector('.bg-red-100.text-red-800');
+    if (unreadCountElement) {
+        const currentCount = parseInt(unreadCountElement.textContent.trim());
+        const newCount = Math.max(0, currentCount - 1);
+        unreadCountElement.textContent = `${newCount} new`;
+
+        if (newCount === 0) {
+            unreadCountElement.style.display = 'none';
+        }
+    }
+
+    // TODO: Send AJAX request to mark as read
+    console.log('Marking notification as read:', notificationId);
+}
+
+function markAllAsRead() {
+    // Update all unread notifications
+    const unreadNotifications = document.querySelectorAll('.notification-item.unread');
+    unreadNotifications.forEach(notification => {
+        notification.classList.remove('unread', 'border-blue-200', 'bg-blue-50');
+        notification.classList.add('border-gray-200', 'bg-white');
+
+        // Remove unread indicator
+        const unreadDot = notification.querySelector('.h-2.w-2.bg-blue-500');
+        if (unreadDot) {
+            unreadDot.remove();
+        }
+    });
+
+    // Update unread count
+    const unreadCountElement = document.querySelector('.bg-red-100.text-red-800');
+    if (unreadCountElement) {
+        unreadCountElement.textContent = '0 new';
+        unreadCountElement.style.display = 'none';
+    }
+
+    // TODO: Send AJAX request to mark all as read
+    console.log('Marking all notifications as read');
+
+    // Show success message
+    showToast('All notifications marked as read', 'success');
+}
+
+function toggleEmailNotifications() {
+    const toggle = document.getElementById('email-notifications-toggle');
+    const indicator = document.getElementById('email-notifications-indicator');
+
+    const isEnabled = toggle.classList.contains('bg-indigo-600');
+
+    if (isEnabled) {
+        // Disable
+        toggle.classList.remove('bg-indigo-600');
+        toggle.classList.add('bg-gray-200');
+        indicator.classList.remove('translate-x-5');
+        indicator.classList.add('translate-x-0');
+    } else {
+        // Enable
+        toggle.classList.remove('bg-gray-200');
+        toggle.classList.add('bg-indigo-600');
+        indicator.classList.remove('translate-x-0');
+        indicator.classList.add('translate-x-5');
+    }
+
+    // TODO: Send AJAX request to update setting
+    console.log('Email notifications toggled:', !isEnabled);
+
+    // Show success message
+    const message = isEnabled ? 'Email notifications disabled' : 'Email notifications enabled';
+    showToast(message, 'success');
+}
+
+// Real-time notifications
+function checkForNewNotifications() {
+    // TODO: Implement real-time notification checking
+    console.log('Checking for new notifications...');
+
+    // Simulate new notification (for demo)
+    if (Math.random() < 0.1) { // 10% chance
+        addNewNotification({
+            id: Date.now(),
+            type: 'shipment_update',
+            title: 'Shipment Update',
+            message: 'Your shipment is approaching its destination.',
+            created_at: new Date(),
+            read: false
+        });
+    }
+}
+
+function addNewNotification(notification) {
+    const notificationsList = document.getElementById('notifications-list');
+    const newNotificationHtml = createNotificationHTML(notification);
+
+    // Add to top of list
+    notificationsList.insertAdjacentHTML('afterbegin', newNotificationHtml);
+
+    // Update unread count
+    const unreadCountElement = document.querySelector('.bg-red-100.text-red-800');
+    if (unreadCountElement) {
+        const currentCount = parseInt(unreadCountElement.textContent.trim()) || 0;
+        unreadCountElement.textContent = `${currentCount + 1} new`;
+        unreadCountElement.style.display = 'inline-flex';
+    }
+
+    // Animate the new notification
+    const newElement = notificationsList.firstElementChild;
+    newElement.style.opacity = '0';
+    newElement.style.transform = 'translateX(-10px)';
+
+    setTimeout(() => {
+        newElement.style.transition = 'all 0.3s ease-out';
+        newElement.style.opacity = '1';
+        newElement.style.transform = 'translateX(0)';
+    }, 100);
+
+    // Remove oldest notification if more than 5
+    const notifications = notificationsList.children;
+    if (notifications.length > 5) {
+        notifications[notifications.length - 1].remove();
+    }
+}
+
+function createNotificationHTML(notification) {
+    // This would be more complex in a real implementation
+    return `
+        <div class="notification-item unread flex items-start p-3 rounded-lg border border-blue-200 bg-blue-50 hover:bg-gray-50 cursor-pointer transition-colors"
+             onclick="handleNotificationClick(${notification.id}, '#')">
+            <div class="flex-shrink-0">
+                <div class="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
+                    <svg class="h-4 w-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="ml-3 flex-1 min-w-0">
+                <p class="text-sm font-medium text-gray-900">${notification.title}</p>
+                <p class="text-sm text-gray-500 mt-1">${notification.message}</p>
+                <div class="flex items-center mt-2">
+                    <p class="text-xs text-gray-400">Just now</p>
+                </div>
+            </div>
+            <div class="flex-shrink-0 ml-2">
+                <div class="h-2 w-2 bg-blue-500 rounded-full"></div>
+            </div>
+        </div>
+    `;
+}
+
+// Check for new notifications every 30 seconds
+setInterval(checkForNewNotifications, 30000);
+
+// Animate notifications on load
+document.addEventListener('DOMContentLoaded', function() {
+    const notificationItems = document.querySelectorAll('.notification-item');
+
+    notificationItems.forEach((item, index) => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateY(10px)';
+
+        setTimeout(() => {
+            item.style.transition = 'all 0.3s ease-out';
+            item.style.opacity = '1';
+            item.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>

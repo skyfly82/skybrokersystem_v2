@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Domain\Courier\InPost\Service\InPostApiClient;
+
 /**
  * Registry for all courier service clients
  */
