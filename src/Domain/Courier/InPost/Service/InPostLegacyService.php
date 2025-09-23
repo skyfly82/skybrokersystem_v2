@@ -7,7 +7,7 @@ namespace App\Domain\Courier\InPost\Service;
 use App\Domain\Courier\InPost\Service\InPostApiClient;
 use Psr\Log\LoggerInterface;
 
-class InPostService
+class InPostLegacyService
 {
     public function __construct(
         private readonly InPostApiClient $inPostApiClient,

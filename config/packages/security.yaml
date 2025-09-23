@@ -81,7 +81,7 @@ security:
                 login_path: customer_login
                 check_path: customer_login
                 default_target_path: /customer/dashboard
-                always_use_default_target_path: true
+                always_use_default_target_path: false
                 enable_csrf: true
             logout:
                 path: customer_logout

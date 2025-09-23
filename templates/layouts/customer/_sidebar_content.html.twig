@@ -1,0 +1,199 @@
+<!-- Logo -->
+<div class="flex h-16 shrink-0 items-center">
+    <img class="h-8 w-auto" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><rect rx='24' width='128' height='128' fill='%232F7DFF'/><text x='22' y='86' font-size='72' fill='white' font-family='Arial, Helvetica, sans-serif'>SB</text></svg>" alt="Sky Broker">
+    <span class="ml-3 text-xl font-bold text-gray-900">Sky Broker</span>
+</div>
+
+<!-- Main Navigation -->
+<nav class="flex flex-1 flex-col">
+    <ul role="list" class="flex flex-1 flex-col gap-y-7">
+        <li>
+            <ul role="list" class="-mx-2 space-y-1">
+                <!-- Dashboard -->
+                <li>
+                    <a href="{{ path('customer_dashboard') }}" class="group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold {{ app.request.get('_route') == 'customer_dashboard' ? 'bg-skywave-700 text-white' : 'text-gray-700 hover:text-skywave-600 hover:bg-gray-50' }}">
+                        <i class="fas fa-home h-6 w-6 shrink-0"></i>
+                        <span>Panel główny</span>
+                    </a>
+                </li>
+
+                <!-- Nowa przesyłka -->
+                <li>
+                    <a href="{{ path('customer_shipment_wizard_start') }}" class="group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold {{ app.request.get('_route') starts with 'customer_shipment_wizard' ? 'bg-skywave-700 text-white' : 'text-gray-700 hover:text-skywave-600 hover:bg-gray-50' }}">
+                        <i class="fas fa-plus-circle h-6 w-6 shrink-0"></i>
+                        <span>Nowa przesyłka</span>
+                    </a>
+                </li>
+
+                <!-- Moje przesyłki -->
+                <li x-data="{ open: {{ app.request.get('_route') starts with 'customer_shipment' ? 'true' : 'false' }} }">
+                    <button @click="open = !open" class="flex items-center w-full text-left rounded-md p-2 gap-x-3 text-sm leading-6 font-semibold text-gray-700 hover:text-skywave-600 hover:bg-gray-50">
+                        <i class="fas fa-box h-6 w-6 shrink-0"></i>
+                        <span class="flex-1">Moje przesyłki</span>
+                        <i class="fas fa-chevron-right h-5 w-5 transition-transform" :class="{'rotate-90': open}"></i>
+                    </button>
+                    <ul x-show="open" x-transition class="mt-1 px-2">
+                        <li>
+                            <a href="{{ path('customer_shipments') }}" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 {{ app.request.get('_route') == 'customer_shipments' ? 'text-skywave-600 font-semibold' : 'text-gray-500 hover:text-skywave-600' }}">
+                                Wszystkie przesyłki
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
+                                Aktywne dostawy
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
+                                Historia
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
+                                Drafty
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Kalkulator cen -->
+                <li>
+                    <a href="#" class="group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold text-gray-700 hover:text-skywave-600 hover:bg-gray-50">
+                        <i class="fas fa-calculator h-6 w-6 shrink-0"></i>
+                        <span>Kalkulator cen</span>
+                    </a>
+                </li>
+
+                <!-- Faktury i płatności -->
+                <li x-data="{ open: false }">
+                    <button @click="open = !open" class="flex items-center w-full text-left rounded-md p-2 gap-x-3 text-sm leading-6 font-semibold text-gray-700 hover:text-skywave-600 hover:bg-gray-50">
+                        <i class="fas fa-credit-card h-6 w-6 shrink-0"></i>
+                        <span class="flex-1">Faktury i płatności</span>
+                        <i class="fas fa-chevron-right h-5 w-5 transition-transform" :class="{'rotate-90': open}"></i>
+                    </button>
+                    <ul x-show="open" x-transition class="mt-1 px-2">
+                        <li>
+                            <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
+                                Płatności
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
+                                Faktury
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
+                                Doładuj konto
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
+                                Historia płatności
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Konto -->
+                <li x-data="{ open: {{ app.request.get('_route') starts with 'customer_account' or app.request.get('_route') starts with 'customer_profile' or app.request.get('_route') starts with 'customer_financial' ? 'true' : 'false' }} }">
+                    <button @click="open = !open" class="flex items-center w-full text-left rounded-md p-2 gap-x-3 text-sm leading-6 font-semibold text-gray-700 hover:text-skywave-600 hover:bg-gray-50">
+                        <i class="fas fa-user-circle h-6 w-6 shrink-0"></i>
+                        <span class="flex-1">Konto</span>
+                        <i class="fas fa-chevron-right h-5 w-5 transition-transform" :class="{'rotate-90': open}"></i>
+                    </button>
+                    <ul x-show="open" x-transition class="mt-1 px-2">
+                        <li>
+                            <a href="{{ path('customer_account_profile_settings') }}" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 {{ app.request.get('_route') == 'customer_account_profile_settings' ? 'text-skywave-600 font-semibold' : 'text-gray-500 hover:text-skywave-600' }}">
+                                <i class="fas fa-user h-4 w-4 shrink-0"></i>
+                                <span>Ustawienia profilu</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('customer_account_financial_settings') }}" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 {{ app.request.get('_route') == 'customer_account_financial_settings' ? 'text-skywave-600 font-semibold' : 'text-gray-500 hover:text-skywave-600' }}">
+                                <i class="fas fa-university h-4 w-4 shrink-0"></i>
+                                <span>Ustawienia finansowe</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
+                                <i class="fas fa-cog h-4 w-4 shrink-0"></i>
+                                <span>Preferencje</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
+                                <i class="fas fa-key h-4 w-4 shrink-0"></i>
+                                <span>Zmiana hasła</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
+                                <i class="fas fa-users h-4 w-4 shrink-0"></i>
+                                <span>Użytkownicy firmy</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Pomoc -->
+                <li x-data="{ open: false }">
+                    <button @click="open = !open" class="flex items-center w-full text-left rounded-md p-2 gap-x-3 text-sm leading-6 font-semibold text-gray-700 hover:text-skywave-600 hover:bg-gray-50">
+                        <i class="fas fa-life-ring h-6 w-6 shrink-0"></i>
+                        <span class="flex-1">Pomoc</span>
+                        <i class="fas fa-chevron-right h-5 w-5 transition-transform" :class="{'rotate-90': open}"></i>
+                    </button>
+                    <ul x-show="open" x-transition class="mt-1 px-2">
+                        <li>
+                            <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
+                                <i class="fas fa-book h-4 w-4 shrink-0"></i>
+                                <span>Centrum pomocy</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
+                                <i class="fas fa-comments h-4 w-4 shrink-0"></i>
+                                <span>Chat na żywo</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
+                                <i class="fas fa-phone h-4 w-4 shrink-0"></i>
+                                <span>Kontakt</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
+                                <i class="fas fa-bug h-4 w-4 shrink-0"></i>
+                                <span>Zgłoś problem</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+
+        <!-- Language switcher at bottom -->
+        <li class="mt-auto">
+            <div class="border-t border-gray-200 pt-6">
+                <div class="flex items-center justify-between px-2 py-2">
+                    <span class="text-sm text-gray-500">Język</span>
+                    <div x-data="{ lang: 'pl' }" class="relative">
+                        <button @click="$refs.langDropdown.toggleAttribute('hidden')" class="flex items-center text-sm text-gray-700 hover:text-skywave-600">
+                            <span x-text="lang === 'pl' ? '🇵🇱 PL' : '🇬🇧 EN'" class="mr-1"></span>
+                            <i class="fas fa-chevron-down h-3 w-3"></i>
+                        </button>
+                        <div x-ref="langDropdown" hidden class="absolute bottom-full left-0 mb-1 w-20 bg-white rounded-md shadow-lg border border-gray-200">
+                            <a @click="lang = 'pl'; $refs.langDropdown.hidden = true" class="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md cursor-pointer">
+                                🇵🇱 PL
+                            </a>
+                            <a @click="lang = 'en'; $refs.langDropdown.hidden = true" class="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md cursor-pointer">
+                                🇬🇧 EN
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </li>
+    </ul>
+</nav>

@@ -432,4 +432,19 @@ class OrderRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * Get total cost for customer since specific date
+     */
+    public function getTotalCostForCustomerSince(int $customerId, \DateTimeInterface $since): ?float
+    {
+        return (float) $this->createQueryBuilder('o')
+            ->select('SUM(o.totalAmount)')
+            ->where('o.customer = :customerId')
+            ->andWhere('o.createdAt >= :since')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('since', $since)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

@@ -49,6 +49,89 @@ class ShipmentRepository extends ServiceEntityRepository
     }
 
     /**
+     * Count all shipments for customer
+     */
+    public function countAllForCustomer(int $customerId): int
+    {
+        return (int) $this->createQueryBuilder('s')
+            ->select('COUNT(s.id)')
+            ->innerJoin('s.order', 'o')
+            ->where('o.customer = :customerId')
+            ->setParameter('customerId', $customerId)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Count active shipments for customer
+     */
+    public function countActiveForCustomer(int $customerId): int
+    {
+        return (int) $this->createQueryBuilder('s')
+            ->select('COUNT(s.id)')
+            ->innerJoin('s.order', 'o')
+            ->where('o.customer = :customerId')
+            ->andWhere('s.status IN (:activeStatuses)')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('activeStatuses', ['in_transit', 'preparing', 'pickup_ready'])
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Count shipments by status for customer
+     */
+    public function countByStatusForCustomer(int $customerId, string $status): int
+    {
+        return (int) $this->createQueryBuilder('s')
+            ->select('COUNT(s.id)')
+            ->innerJoin('s.order', 'o')
+            ->where('o.customer = :customerId')
+            ->andWhere('s.status = :status')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('status', $status)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Count shipments for customer in specific month
+     */
+    public function countForCustomerInMonth(int $customerId, string $year, string $month): int
+    {
+        $startDate = new \DateTime("$year-$month-01");
+        $endDate = clone $startDate;
+        $endDate->modify('last day of this month')->setTime(23, 59, 59);
+
+        return (int) $this->createQueryBuilder('s')
+            ->select('COUNT(s.id)')
+            ->innerJoin('s.order', 'o')
+            ->where('o.customer = :customerId')
+            ->andWhere('s.createdAt >= :startDate')
+            ->andWhere('s.createdAt <= :endDate')
+            ->setParameter('customerId', $customerId)
+            ->setParameter('startDate', $startDate)
+            ->setParameter('endDate', $endDate)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Find recent shipments for customer
+     */
+    public function findRecentForCustomer(int $customerId, int $limit = 5): array
+    {
+        return $this->createQueryBuilder('s')
+            ->innerJoin('s.order', 'o')
+            ->where('o.customer = :customerId')
+            ->setParameter('customerId', $customerId)
+            ->orderBy('s.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Find shipments by courier service
      */
     public function findByCourierService(string $courierService, int $limit = 100): array

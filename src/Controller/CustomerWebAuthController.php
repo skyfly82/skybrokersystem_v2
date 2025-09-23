@@ -25,14 +25,6 @@ final class CustomerWebAuthController extends AbstractController
         ]);
     }
 
-    #[Route('/customer/dashboard', name: 'customer_dashboard')]
-    public function dashboard(): Response
-    {
-        return $this->render('dashboard.html.twig', [
-            'userType' => 'customer',
-            'user' => $this->getUser(),
-        ]);
-    }
 
     #[Route('/customer/logout', name: 'customer_logout')]
     public function logout(): void

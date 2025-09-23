@@ -1,14 +1,16 @@
-{% extends 'customer/shipment_wizard/base.html.twig' %}
+{% extends "layouts/customer.html.twig" %}
 
-{% block wizard_content %}
+{% block title %}Nowa przesyłka - Kreator - Sky Broker{% endblock %}
+
+{% block content %}
 <div class="fade-in">
     <div class="max-w-4xl mx-auto">
         <!-- Welcome Section -->
         <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-8">
             <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-8">
                 <div class="text-center">
-                    <h1 class="text-3xl font-bold mb-4">Create New Shipment</h1>
-                    <p class="text-xl text-blue-100">Simple 4-step process to send your package</p>
+                    <h1 class="text-3xl font-bold mb-4">Utwórz nową przesyłkę</h1>
+                    <p class="text-xl text-blue-100">Prosty 4-krokowy proces wysyłania paczki</p>
                 </div>
             </div>
 
@@ -19,32 +21,32 @@
                         <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
                             <i class="fas fa-box text-2xl text-blue-600"></i>
                         </div>
-                        <h3 class="font-semibold text-gray-900 mb-2">1. Package Details</h3>
-                        <p class="text-sm text-gray-600">Choose package type, weight, and dimensions</p>
+                        <h3 class="font-semibold text-gray-900 mb-2">1. Rodzaj paczki</h3>
+                        <p class="text-sm text-gray-600">Wybierz typ paczki, wagę i wymiary</p>
                     </div>
 
                     <div class="text-center">
                         <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
                             <i class="fas fa-map-marker-alt text-2xl text-green-600"></i>
                         </div>
-                        <h3 class="font-semibold text-gray-900 mb-2">2. Addresses</h3>
-                        <p class="text-sm text-gray-600">Enter sender and recipient information</p>
+                        <h3 class="font-semibold text-gray-900 mb-2">2. Adresy</h3>
+                        <p class="text-sm text-gray-600">Wprowadź dane nadawcy i odbiorcy</p>
                     </div>
 
                     <div class="text-center">
                         <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-3">
                             <i class="fas fa-plus-circle text-2xl text-yellow-600"></i>
                         </div>
-                        <h3 class="font-semibold text-gray-900 mb-2">3. Services</h3>
-                        <p class="text-sm text-gray-600">Select additional services and options</p>
+                        <h3 class="font-semibold text-gray-900 mb-2">3. Usługi</h3>
+                        <p class="text-sm text-gray-600">Wybierz usługi dodatkowe i opcje</p>
                     </div>
 
                     <div class="text-center">
                         <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
                             <i class="fas fa-credit-card text-2xl text-purple-600"></i>
                         </div>
-                        <h3 class="font-semibold text-gray-900 mb-2">4. Payment</h3>
-                        <p class="text-sm text-gray-600">Choose courier and complete payment</p>
+                        <h3 class="font-semibold text-gray-900 mb-2">4. Płatność</h3>
+                        <p class="text-sm text-gray-600">Wybierz kuriera i dokonaj płatności</p>
                     </div>
                 </div>
 

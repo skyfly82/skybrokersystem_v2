@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Courier\InPost\Config;
+namespace App\Domain\Courier\InPost\ValueObject;
 
 class InPostConfiguration
 {
