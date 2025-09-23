@@ -1,6 +1,8 @@
-{% extends 'customer/shipment_wizard/base.html.twig' %}
+{% extends "layouts/customer.html.twig" %}
 
-{% block wizard_content %}
+{% block title %}Nowa przesyłka - Krok 1/4 - Sky Broker{% endblock %}
+
+{% block content %}
 <div class="fade-in" x-data="step1Data()">
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Main Form -->
