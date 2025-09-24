@@ -36,8 +36,11 @@ interface CarrierOption {
   code: string;
   name: string;
   price: number;
+  currency: string;
   estimatedDelivery: string;
   serviceType: string;
+  logoUrl?: string;
+  features: string[];
 }
 
 const steps = [
@@ -49,7 +52,6 @@ const steps = [
 
 const ShipmentWizard: React.FC = () => {
   const [currentStep, setCurrentStep] = useState(1);
-  const [isCalculatingPrice, setIsCalculatingPrice] = useState(false);
 
   const {
     formData,
@@ -78,7 +80,6 @@ const ShipmentWizard: React.FC = () => {
       return;
     }
 
-    setIsCalculatingPrice(true);
     try {
       await calculatePricing({
         weight_kg: formData.weight,
@@ -89,8 +90,6 @@ const ShipmentWizard: React.FC = () => {
       });
     } catch (error) {
       console.error('Pricing calculation failed:', error);
-    } finally {
-      setIsCalculatingPrice(false);
     }
   };
 
@@ -169,7 +168,7 @@ const ShipmentWizard: React.FC = () => {
             data={formData}
             carrierOptions={carrierOptions}
             onChange={updateFormData}
-            isCalculating={isCalculatingPrice}
+            isCalculating={pricingLoading}
             pricingError={pricingError}
           />
         );
