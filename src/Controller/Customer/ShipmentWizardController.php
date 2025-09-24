@@ -44,6 +44,7 @@ class ShipmentWizardController extends AbstractController
         return $this->render('customer/shipment_wizard/start.html.twig', [
             'step' => 1,
             'total_steps' => 4,
+            'user' => $this->getUser(),
         ]);
     }
 
@@ -82,7 +83,8 @@ class ShipmentWizardController extends AbstractController
             'total_steps' => 4,
             'package_types' => $packageTypes,
             'recent_shipments' => $recentShipments,
-            'wizard_data' => $session->get('shipment_wizard', [])
+            'wizard_data' => $session->get('shipment_wizard', []),
+            'user' => $this->getUser(),
         ]);
     }
 
@@ -124,7 +126,8 @@ class ShipmentWizardController extends AbstractController
             'step' => 2,
             'total_steps' => 4,
             'saved_addresses' => $addresses,
-            'wizard_data' => $wizardData
+            'wizard_data' => $wizardData,
+            'user' => $this->getUser(),
         ]);
     }
 
@@ -165,7 +168,8 @@ class ShipmentWizardController extends AbstractController
             'step' => 3,
             'total_steps' => 4,
             'available_services' => $availableServices,
-            'wizard_data' => $wizardData
+            'wizard_data' => $wizardData,
+            'user' => $this->getUser(),
         ]);
     }
 
@@ -216,7 +220,8 @@ class ShipmentWizardController extends AbstractController
             'total_steps' => 4,
             'courier_options' => $courierComparison,
             'customer_balance' => $customer->getBalance(),
-            'wizard_data' => $wizardData
+            'wizard_data' => $wizardData,
+            'user' => $this->getUser(),
         ]);
     }
 
@@ -335,7 +340,8 @@ class ShipmentWizardController extends AbstractController
         }
 
         return $this->render('customer/shipment_wizard/success.html.twig', [
-            'shipment' => $shipment
+            'shipment' => $shipment,
+            'user' => $this->getUser(),
         ]);
     }
 }

@@ -96,7 +96,7 @@
                 </li>
 
                 <!-- Konto -->
-                <li x-data="{ open: {{ app.request.get('_route') starts with 'customer_account' or app.request.get('_route') starts with 'customer_profile' or app.request.get('_route') starts with 'customer_financial' ? 'true' : 'false' }} }">
+                <li x-data="{ open: {{ app.request.get('_route') starts with 'customer_account' or app.request.get('_route') starts with 'customer_profile' or app.request.get('_route') starts with 'customer_financial' or app.request.get('_route') starts with 'customer_audit' ? 'true' : 'false' }} }">
                     <button @click="open = !open" class="flex items-center w-full text-left rounded-md p-2 gap-x-3 text-sm leading-6 font-semibold text-gray-700 hover:text-skywave-600 hover:bg-gray-50">
                         <i class="fas fa-user-circle h-6 w-6 shrink-0"></i>
                         <span class="flex-1">Konto</span>
@@ -131,6 +131,12 @@
                             <a href="#" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 text-gray-500 hover:text-skywave-600">
                                 <i class="fas fa-users h-4 w-4 shrink-0"></i>
                                 <span>Użytkownicy firmy</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('customer_audit_index') }}" class="group flex gap-x-3 rounded-md py-2 pl-11 pr-2 text-sm leading-6 {{ app.request.get('_route') starts with 'customer_audit' ? 'text-skywave-600 font-semibold' : 'text-gray-500 hover:text-skywave-600' }}">
+                                <i class="fas fa-shield-alt h-4 w-4 shrink-0"></i>
+                                <span>Audyt i bezpieczeństwo</span>
                             </a>
                         </li>
                     </ul>

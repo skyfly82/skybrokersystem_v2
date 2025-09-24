@@ -1,0 +1,219 @@
+{% extends "layouts/customer.html.twig" %}
+
+{% block title %}Bezpieczeństwo konta - Sky Broker{% endblock %}
+
+{% block content %}
+<div class="p-8">
+        <div class="max-w-6xl">
+            <!-- Header -->
+            <div class="mb-8 flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">
+                        <i class="fas fa-shield-check mr-3 text-green-500"></i>
+                        Bezpieczeństwo konta
+                    </h1>
+                    <p class="mt-2 text-sm text-gray-600">
+                        Przegląd aktywności związanej z bezpieczeństwem Twojego konta
+                    </p>
+                </div>
+                <a href="{{ path('customer_audit_index') }}"
+                   class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    <i class="fas fa-list mr-2"></i>
+                    Wszystkie logi
+                </a>
+            </div>
+
+            <!-- Security Status Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Login Success Rate -->
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle h-8 w-8 text-green-400"></i>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">
+                                        Udane logowania
+                                    </dt>
+                                    <dd class="text-2xl font-bold text-green-600">
+                                        {% set total_logins = recent_logins|default([])|length %}
+                                        {% set successful_logins = recent_logins|default([])|filter(log => log.eventType == 'login_success')|length %}
+                                        {% if total_logins > 0 %}
+                                            {{ (successful_logins / total_logins * 100)|round }}%
+                                        {% else %}
+                                            100%
+                                        {% endif %}
+                                    </dd>
+                                    <dd class="text-sm text-gray-500">
+                                        {{ successful_logins }} z {{ total_logins }} prób
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Failed Attempts -->
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-exclamation-triangle h-8 w-8 text-red-400"></i>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">
+                                        Nieudane próby logowania
+                                    </dt>
+                                    <dd class="text-2xl font-bold text-red-600">
+                                        {{ security_summary.failed_logins_count|default(0) }}
+                                    </dd>
+                                    <dd class="text-sm text-gray-500">
+                                        Ostatnie 30 dni
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Security Score -->
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-shield-alt h-8 w-8 text-blue-400"></i>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">
+                                        Ocena bezpieczeństwa
+                                    </dt>
+                                    <dd class="text-2xl font-bold text-blue-600">
+                                        {% set failed_count = security_summary.failed_logins_count|default(0) %}
+                                        {% set score = failed_count < 5 ? 'Wysoka' : (failed_count < 20 ? 'Średnia' : 'Niska') %}
+                                        {{ score }}
+                                    </dd>
+                                    <dd class="text-sm text-gray-500">
+                                        Status konta
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Recommendations -->
+            {% if security_summary.failed_logins_count|default(0) > 10 %}
+            <div class="mb-8 bg-yellow-50 border border-yellow-200 rounded-md p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-exclamation-triangle h-5 w-5 text-yellow-400"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-yellow-800">
+                            Zalecenia dotyczące bezpieczeństwa
+                        </h3>
+                        <div class="mt-2 text-sm text-yellow-700">
+                            <p>Wykryto więcej nieudanych prób logowania niż zwykle. Rozważ:</p>
+                            <ul class="list-disc list-inside mt-1">
+                                <li>Zmianę hasła na bardziej bezpieczne</li>
+                                <li>Włączenie dwuskładnikowego uwierzytelniania</li>
+                                <li>Sprawdzenie nieznanych adresów IP w historii logowań</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Recent Login Activity -->
+            <div class="bg-white shadow rounded-lg overflow-hidden mb-8">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">
+                        <i class="fas fa-history mr-2 text-blue-500"></i>
+                        Historia logowań
+                    </h3>
+                </div>
+
+                {% if recent_logins|default([])|length > 0 %}
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Data i czas
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Status
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Adres IP
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Przeglądarka
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                {% for log in recent_logins %}
+                                    <tr class="{{ log.eventType == 'login_success' ? 'hover:bg-green-50' : 'hover:bg-red-50' }}">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                            <div class="flex items-center">
+                                                <i class="fas fa-{{ log.eventType == 'login_success' ? 'check-circle text-green-500' : 'times-circle text-red-500' }} mr-2"></i>
+                                                {{ log.createdAt|date('d.m.Y H:i:s') }}
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ log.statusBadgeClass }}">
+                                                {{ log.statusDisplayName }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900">
+                                            {{ log.ipAddress ?: '-' }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 max-w-xs truncate">
+                                            {{ log.userAgent ? (log.userAgent|length > 50 ? log.userAgent|slice(0, 50) ~ '...' : log.userAgent) : '-' }}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-history text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Brak historii logowań</h3>
+                        <p class="text-gray-500">Nie znaleziono ostatnich prób logowania.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Security Tips -->
+            <div class="bg-blue-50 border border-blue-200 rounded-md p-6">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-lightbulb h-5 w-5 text-blue-400"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-blue-800">
+                            Wskazówki bezpieczeństwa
+                        </h3>
+                        <div class="mt-2 text-sm text-blue-700">
+                            <ul class="list-disc list-inside space-y-1">
+                                <li>Regularnie sprawdzaj historię logowań w swojej sekcji audytu</li>
+                                <li>Jeśli zauważysz nieznane adresy IP, natychmiast zmień hasło</li>
+                                <li>Używaj unikalnego, silnego hasła tylko dla tego konta</li>
+                                <li>Nie loguj się z publicznych komputerów lub niezabezpieczonych sieci Wi-Fi</li>
+                                <li>Zawsze wyloguj się po zakończeniu sesji</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+{% endblock %}

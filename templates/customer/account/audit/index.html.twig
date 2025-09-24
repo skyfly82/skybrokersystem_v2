@@ -1,0 +1,346 @@
+{% extends "layouts/customer.html.twig" %}
+
+{% block title %}Audyt konta - Sky Broker{% endblock %}
+
+{% block content %}
+<div class="p-8">
+        <div class="max-w-6xl">
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-2xl font-bold text-gray-900">
+                    <i class="fas fa-shield-alt mr-3 text-blue-500"></i>
+                    Audyt konta
+                </h1>
+                <p class="mt-2 text-sm text-gray-600">
+                    Historia aktywności i zmian w Twoim koncie
+                </p>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="mb-8 flex space-x-4">
+                <a href="{{ path('customer_audit_security') }}"
+                   class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    <i class="fas fa-shield-check mr-2"></i>
+                    Przegląd bezpieczeństwa
+                </a>
+                <a href="{{ path('customer_audit_export') }}"
+                   class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    <i class="fas fa-download mr-2"></i>
+                    Eksportuj dane
+                </a>
+            </div>
+
+            <!-- Security Summary Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Recent Logins -->
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-sign-in-alt h-6 w-6 text-green-400"></i>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">Ostatnie logowania</dt>
+                                    <dd class="text-lg font-medium text-gray-900">
+                                        {{ security_summary.recent_logins|length|default(0) }}
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Failed Logins -->
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-exclamation-triangle h-6 w-6 text-red-400"></i>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">Nieudane próby</dt>
+                                    <dd class="text-lg font-medium text-gray-900">
+                                        {{ security_summary.failed_logins_count|default(0) }}
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weekly Activity -->
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-chart-line h-6 w-6 text-blue-400"></i>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">Aktywność</dt>
+                                    <dd class="text-lg font-medium text-gray-900">
+                                        {{ security_summary.weekly_activity|length|default(0) }}
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Status -->
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-shield-check h-6 w-6 text-green-400"></i>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">Status</dt>
+                                    <dd class="text-lg font-medium text-green-600">Bezpieczny</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-white shadow rounded-lg mb-6">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Filtrowanie logów</h3>
+                </div>
+                <div class="px-6 py-4">
+                    <form method="GET" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <div>
+                            <label for="event_type" class="block text-sm font-medium text-gray-700">Typ zdarzenia</label>
+                            <select id="event_type" name="event_type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                                <option value="">Wszystkie typy</option>
+                                {% for type in event_types|default([]) %}
+                                    <option value="{{ type }}" {{ current_filters.event_type == type ? 'selected' : '' }}>
+                                        {{ type|replace('_', ' ')|title }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="from_date" class="block text-sm font-medium text-gray-700">Data od</label>
+                            <input type="date" id="from_date" name="from_date" value="{{ current_filters.from_date }}"
+                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                        </div>
+
+                        <div>
+                            <label for="to_date" class="block text-sm font-medium text-gray-700">Data do</label>
+                            <input type="date" id="to_date" name="to_date" value="{{ current_filters.to_date }}"
+                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                        </div>
+
+                        <div class="flex items-end">
+                            <button type="submit"
+                                    class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
+                                <i class="fas fa-filter mr-2"></i>
+                                Filtruj
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Audit Log Table -->
+            <div class="bg-white shadow rounded-lg overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Historia aktywności</h3>
+                </div>
+
+                {% if audit_data.items|default([])|length > 0 %}
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Data i czas
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Zdarzenie
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Status
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Adres IP
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Akcje
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                {% for log in audit_data.items %}
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                            {{ log.createdAt|date('d.m.Y H:i:s') }}
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-900">{{ log.eventTypeDisplayName }}</div>
+                                                <div class="text-sm text-gray-500">{{ log.eventDescription }}</div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ log.statusBadgeClass }}">
+                                                {{ log.statusDisplayName }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-500">
+                                            {{ log.ipAddress ?: '-' }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <button onclick="showLogDetails({{ log.id }})"
+                                                    class="text-blue-600 hover:text-blue-900">
+                                                <i class="fas fa-info-circle"></i>
+                                                Szczegóły
+                                            </button>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if audit_data.pages > 1 %}
+                        <div class="bg-white px-4 py-3 border-t border-gray-200 sm:px-6">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1 flex justify-between sm:hidden">
+                                    {% if audit_data.page > 1 %}
+                                        <a href="{{ path('customer_audit_index', current_filters|merge({page: audit_data.page - 1})) }}"
+                                           class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                            Poprzednia
+                                        </a>
+                                    {% endif %}
+                                    {% if audit_data.page < audit_data.pages %}
+                                        <a href="{{ path('customer_audit_index', current_filters|merge({page: audit_data.page + 1})) }}"
+                                           class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                            Następna
+                                        </a>
+                                    {% endif %}
+                                </div>
+                                <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                                    <div>
+                                        <p class="text-sm text-gray-700">
+                                            Wyniki <span class="font-medium">{{ ((audit_data.page - 1) * audit_data.limit) + 1 }}</span> do
+                                            <span class="font-medium">{{ min(audit_data.page * audit_data.limit, audit_data.total) }}</span> z
+                                            <span class="font-medium">{{ audit_data.total }}</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-inbox text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Brak logów audytu</h3>
+                        <p class="text-gray-500">Nie znaleziono logów odpowiadających kryteriom wyszukiwania.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+</div>
+
+<!-- Log Details Modal -->
+<div id="logDetailsModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+        <div class="mt-3">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-medium text-gray-900">Szczegóły zdarzenia</h3>
+                <button onclick="closeLogDetails()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="logDetailsContent" class="space-y-4">
+                <!-- Content loaded dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showLogDetails(logId) {
+    fetch(`{{ path('customer_audit_details', {id: 'LOG_ID'}) }}`.replace('LOG_ID', logId))
+        .then(response => response.json())
+        .then(data => {
+            const content = document.getElementById('logDetailsContent');
+            content.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Typ zdarzenia</label>
+                        <div class="mt-1 text-sm text-gray-900">\${data.event_type_display}</div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Status</label>
+                        <div class="mt-1">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-\${data.status === 'success' ? 'green' : 'red'}-100 text-\${data.status === 'success' ? 'green' : 'red'}-800">
+                                \${data.status_display}
+                            </span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Data i czas</label>
+                        <div class="mt-1 text-sm text-gray-900">\${data.created_at}</div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Adres IP</label>
+                        <div class="mt-1 text-sm text-gray-900 font-mono">\${data.ip_address || '-'}</div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Opis</label>
+                    <div class="mt-1 text-sm text-gray-900">\${data.event_description}</div>
+                </div>
+                \${data.user_agent ? `
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Przeglądarka</label>
+                    <div class="mt-1 text-sm text-gray-900 font-mono break-all">\${data.user_agent}</div>
+                </div>
+                ` : ''}
+                \${data.old_data || data.new_data ? `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    \${data.old_data ? `
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Stare dane</label>
+                        <pre class="mt-1 text-sm text-gray-900 bg-gray-50 p-3 rounded-md overflow-auto">\${JSON.stringify(data.old_data, null, 2)}</pre>
+                    </div>
+                    ` : ''}
+                    \${data.new_data ? `
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Nowe dane</label>
+                        <pre class="mt-1 text-sm text-gray-900 bg-gray-50 p-3 rounded-md overflow-auto">\${JSON.stringify(data.new_data, null, 2)}</pre>
+                    </div>
+                    ` : ''}
+                </div>
+                ` : ''}
+            `;
+            document.getElementById('logDetailsModal').classList.remove('hidden');
+        })
+        .catch(error => {
+            console.error('Error loading log details:', error);
+            alert('Błąd podczas ładowania szczegółów zdarzenia');
+        });
+}
+
+function closeLogDetails() {
+    document.getElementById('logDetailsModal').classList.add('hidden');
+}
+
+// Close modal on background click
+document.getElementById('logDetailsModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeLogDetails();
+    }
+});
+</script>
+{% endblock %}
