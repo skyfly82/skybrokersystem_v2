@@ -91,13 +91,21 @@ class ShipmentWizardService
      */
     public function getRecentShipmentTemplates(int $customerId): array
     {
-        $recentShipments = $this->shipmentRepository->findBy(
-            ['order.customer' => $customerId],
-            ['createdAt' => 'DESC'],
-            5
-        );
+        $qb = $this->shipmentRepository->createQueryBuilder('s')
+            ->join('s.order', 'o')
+            ->where('o.customer = :customerId')
+            ->setParameter('customerId', $customerId)
+            ->orderBy('s.createdAt', 'DESC')
+            ->setMaxResults(5);
+
+        $recentShipments = $qb->getQuery()->getResult();
 
         return array_map(function (Shipment $shipment) {
+            $metadata = $shipment->getCourierMetadata();
+            $allItems = $metadata['items'] ?? [['name' => '', 'quantity' => 1, 'value' => 0]];
+            // Limit to maximum 5 items to avoid UI overload
+            $items = array_slice($allItems, 0, 5);
+
             return [
                 'id' => $shipment->getId(),
                 'template_name' => sprintf(
@@ -109,6 +117,7 @@ class ShipmentWizardService
                 'package_type' => $this->determinePackageType($shipment),
                 'weight_kg' => $shipment->getTotalWeight(),
                 'dimensions' => $this->extractDimensions($shipment),
+                'items' => $items,
                 'sender' => [
                     'name' => $shipment->getSenderName(),
                     'address' => $shipment->getSenderAddress(),
@@ -464,10 +473,14 @@ class ShipmentWizardService
      */
     public function getShipmentDetails(int $customerId, int $shipmentId): ?array
     {
-        $shipment = $this->shipmentRepository->findOneBy([
-            'id' => $shipmentId,
-            'order.customer' => $customerId
-        ]);
+        $qb = $this->shipmentRepository->createQueryBuilder('s')
+            ->join('s.order', 'o')
+            ->where('s.id = :shipmentId')
+            ->andWhere('o.customer = :customerId')
+            ->setParameter('shipmentId', $shipmentId)
+            ->setParameter('customerId', $customerId);
+
+        $shipment = $qb->getQuery()->getOneOrNullResult();
 
         if (!$shipment) {
             return null;

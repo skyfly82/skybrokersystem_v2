@@ -54,6 +54,11 @@ class ShipmentWizardController extends AbstractController
     #[Route('/step/1', name: 'step1', methods: ['GET', 'POST'])]
     public function step1(Request $request, SessionInterface $session): Response
     {
+        // Clear wizard data when starting step 1 with GET request
+        if ($request->isMethod('GET')) {
+            $session->remove('shipment_wizard');
+        }
+
         if ($request->isMethod('POST')) {
             $data = json_decode($request->getContent(), true);
 
