@@ -10,6 +10,7 @@ use App\Domain\Courier\DTO\ShipmentRequestDTO;
 use App\Domain\Courier\DTO\ShipmentResponseDTO;
 use App\Domain\Courier\DTO\TrackingDetailsDTO;
 use App\Courier\DHL\Exception\DHLIntegrationException;
+use App\Courier\DHL\Service\DHLLabelService;
 use App\Service\CourierSecretsService;
 use App\Service\SecretsManagerService;
 use Psr\Log\LoggerInterface;
@@ -27,6 +28,7 @@ class DHLService extends AbstractCourierService implements CourierIntegrationInt
     private string $baseUrl;
     private string $shippingUrl;
     private bool $isProduction;
+    private DHLLabelService $labelService;
 
     public function __construct(
         HttpClientInterface $httpClient,
@@ -40,6 +42,13 @@ class DHLService extends AbstractCourierService implements CourierIntegrationInt
         $this->isProduction = $environment === 'production';
         $this->baseUrl = $this->isProduction ? self::PRODUCTION_BASE_URL : self::SANDBOX_BASE_URL;
         $this->shippingUrl = $this->isProduction ? self::SHIPPING_PRODUCTION_URL : self::SHIPPING_SANDBOX_URL;
+
+        $this->labelService = new DHLLabelService(
+            $httpClient,
+            $courierSecretsService,
+            $logger,
+            $this->isProduction
+        );
     }
 
     public function createShipment(ShipmentRequestDTO $shipmentRequest): ShipmentResponseDTO
@@ -317,5 +326,54 @@ class DHLService extends AbstractCourierService implements CourierIntegrationInt
         $latestEvent = end($events);
 
         return $latestEvent['location']['address']['addressLocality'] ?? null;
+    }
+
+    /**
+     * Generate thermal ZPL label
+     * @throws DHLIntegrationException
+     */
+    public function generateThermalLabel(string $trackingNumber, string $type = 'ZPL'): string
+    {
+        switch ($type) {
+            case 'ZPL':
+                return $this->labelService->generateZplLabel($trackingNumber);
+            case 'BLP':
+                return $this->labelService->generateBlpLabel($trackingNumber);
+            default:
+                return $this->labelService->generateStandardLabel($trackingNumber);
+        }
+    }
+
+    /**
+     * Generate batch labels
+     * @throws DHLIntegrationException
+     */
+    public function generateBatchLabels(array $trackingNumbers, string $type = 'LP'): array
+    {
+        return $this->labelService->generateBatchLabels($trackingNumbers, $type);
+    }
+
+    /**
+     * Get available thermal label types
+     */
+    public function getAvailableLabelTypes(): array
+    {
+        return $this->labelService->getAvailableLabelTypes();
+    }
+
+    /**
+     * Generate thermal label with options
+     * @throws DHLIntegrationException
+     */
+    public function generateAdvancedLabel(string $trackingNumber, array $options = []): string
+    {
+        $type = $options['type'] ?? 'LP';
+        $cutSecondPage = $options['cut_second_page'] ?? false;
+
+        if ($type === 'BLP' && $cutSecondPage) {
+            return $this->labelService->generateBlpLabel($trackingNumber, true);
+        }
+
+        return $this->generateThermalLabel($trackingNumber, $type);
     }
 }

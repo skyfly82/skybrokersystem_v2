@@ -12,8 +12,9 @@ class DHLIntegrationException extends CourierIntegrationException
     {
         return new self(
             'DHL API authentication failed. Please check your API credentials.',
-            ['service' => 'DHL', 'error_type' => 'authentication'],
-            401
+            401,
+            null,
+            ['service' => 'DHL', 'error_type' => 'authentication']
         );
     }
 
@@ -21,8 +22,9 @@ class DHLIntegrationException extends CourierIntegrationException
     {
         return new self(
             "Tracking information not found for DHL shipment: {$trackingNumber}",
-            ['service' => 'DHL', 'tracking_number' => $trackingNumber, 'error_type' => 'not_found'],
-            404
+            404,
+            null,
+            ['service' => 'DHL', 'tracking_number' => $trackingNumber, 'error_type' => 'not_found']
         );
     }
 
@@ -30,8 +32,9 @@ class DHLIntegrationException extends CourierIntegrationException
     {
         return new self(
             "Invalid address for DHL shipment: {$message}",
-            ['service' => 'DHL', 'error_type' => 'validation', 'field' => 'address'],
-            400
+            400,
+            null,
+            ['service' => 'DHL', 'error_type' => 'validation', 'field' => 'address']
         );
     }
 
@@ -39,8 +42,9 @@ class DHLIntegrationException extends CourierIntegrationException
     {
         return new self(
             "Invalid weight for DHL shipment: {$weight}kg. Weight must be between 0.1kg and 70kg.",
-            ['service' => 'DHL', 'error_type' => 'validation', 'field' => 'weight', 'value' => $weight],
-            400
+            400,
+            null,
+            ['service' => 'DHL', 'error_type' => 'validation', 'field' => 'weight', 'value' => $weight]
         );
     }
 
@@ -48,8 +52,9 @@ class DHLIntegrationException extends CourierIntegrationException
     {
         return new self(
             "DHL API rate limit exceeded. Please retry after {$retryAfter} seconds.",
-            ['service' => 'DHL', 'error_type' => 'rate_limit', 'retry_after' => $retryAfter],
-            429
+            429,
+            null,
+            ['service' => 'DHL', 'error_type' => 'rate_limit', 'retry_after' => $retryAfter]
         );
     }
 
@@ -57,8 +62,9 @@ class DHLIntegrationException extends CourierIntegrationException
     {
         return new self(
             "Failed to create DHL shipment: {$reason}",
-            ['service' => 'DHL', 'error_type' => 'creation_failed'],
-            400
+            400,
+            null,
+            ['service' => 'DHL', 'error_type' => 'creation_failed']
         );
     }
 
@@ -66,8 +72,9 @@ class DHLIntegrationException extends CourierIntegrationException
     {
         return new self(
             'Connection timeout while communicating with DHL API.',
-            ['service' => 'DHL', 'error_type' => 'timeout'],
-            408
+            408,
+            null,
+            ['service' => 'DHL', 'error_type' => 'timeout']
         );
     }
 
@@ -75,8 +82,9 @@ class DHLIntegrationException extends CourierIntegrationException
     {
         return new self(
             'DHL API service is currently unavailable. Please try again later.',
-            ['service' => 'DHL', 'error_type' => 'service_unavailable'],
-            503
+            503,
+            null,
+            ['service' => 'DHL', 'error_type' => 'service_unavailable']
         );
     }
 }

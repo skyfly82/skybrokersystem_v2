@@ -67,7 +67,7 @@ class CourierSecretsService
     public function getDhlCredentials(?string $environment = 'sandbox'): array
     {
         $envSuffix = $environment === 'production' ? '_prod' : '_sandbox';
-        
+
         return [
             'username' => $this->secretsManager->getSecret(
                 SecretCategory::COURIER_API_KEYS->value,
@@ -82,6 +82,52 @@ class CourierSecretsService
                 "dhl_account_number{$envSuffix}"
             ),
         ];
+    }
+
+    public function getDhlApiKey(?string $environment = 'sandbox'): ?string
+    {
+        $envSuffix = $environment === 'production' ? '_prod' : '_sandbox';
+        return $this->secretsManager->getSecret(
+            SecretCategory::COURIER_API_KEYS->value,
+            "dhl_api_key{$envSuffix}"
+        );
+    }
+
+    public function getDhlTrackingApiKey(?string $environment = 'sandbox'): ?string
+    {
+        $envSuffix = $environment === 'production' ? '_prod' : '_sandbox';
+        return $this->secretsManager->getSecret(
+            SecretCategory::COURIER_API_KEYS->value,
+            "dhl_tracking_api_key{$envSuffix}"
+        );
+    }
+
+    public function getDhlAccountNumber(?string $environment = 'sandbox'): ?string
+    {
+        $envSuffix = $environment === 'production' ? '_prod' : '_sandbox';
+        return $this->secretsManager->getSecret(
+            SecretCategory::COURIER_API_KEYS->value,
+            "dhl_account_number{$envSuffix}"
+        );
+    }
+
+    public function setDhlApiKeys(string $apiKey, string $trackingApiKey, ?string $environment = 'sandbox'): void
+    {
+        $envSuffix = $environment === 'production' ? '_prod' : '_sandbox';
+
+        $this->secretsManager->storeSecret(
+            SecretCategory::COURIER_API_KEYS->value,
+            "dhl_api_key{$envSuffix}",
+            $apiKey,
+            "DHL shipping API key for {$environment} environment"
+        );
+
+        $this->secretsManager->storeSecret(
+            SecretCategory::COURIER_API_KEYS->value,
+            "dhl_tracking_api_key{$envSuffix}",
+            $trackingApiKey,
+            "DHL tracking API key for {$environment} environment"
+        );
     }
 
     // Webhook Tokens

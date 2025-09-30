@@ -1,0 +1,332 @@
+# Comprehensive courier services configuration for SkyBroker System v2
+# Supporting all 22+ courier integrations
+parameters:
+    # Global courier settings
+    courier.preferred_order: ['inpost', 'dhl', 'ups', 'dpd', 'fedex', 'gls', 'poczta_polska', 'meest', 'ambro']
+    courier.default_timeout: 30
+    courier.default_retry_attempts: 3
+    courier.cache_ttl: 3600
+    courier.rate_limit_per_hour: 1000
+    courier.max_concurrent_requests: 10
+    courier.sandbox_mode: '%kernel.debug%'
+
+    # InPost configuration
+    courier.inpost.api_url: '%env(INPOST_API_URL)%'
+    courier.inpost.client_id: '%env(INPOST_CLIENT_ID)%'
+    courier.inpost.client_secret: '%env(INPOST_CLIENT_SECRET)%'
+    courier.inpost.organization_id: '%env(INPOST_ORGANIZATION_ID)%'
+    courier.inpost.sandbox: '%env(bool:INPOST_SANDBOX)%'
+    courier.inpost.timeout: 30
+    courier.inpost.retry_attempts: 3
+    courier.inpost.cache_ttl: 1800
+    courier.inpost.rate_limit: 500
+    courier.inpost.paczkomat_enabled: true
+    courier.inpost.tracking_webhook_support: true
+    courier.inpost.international_shipping: true
+    courier.inpost.cod_supported: true
+    courier.inpost.max_shipment_value: 50000  # PLN
+    courier.inpost.max_weight: 30  # kg
+    courier.inpost.insurance_threshold: 5000  # PLN
+
+    # DHL configuration
+    courier.dhl.api_url: '%env(DHL_API_URL)%'
+    courier.dhl.account_number: '%env(DHL_ACCOUNT_NUMBER)%'
+    courier.dhl.username: '%env(DHL_USERNAME)%'
+    courier.dhl.password: '%env(DHL_PASSWORD)%'
+    courier.dhl.sandbox: '%env(bool:DHL_SANDBOX)%'
+    courier.dhl.timeout: 45
+    courier.dhl.retry_attempts: 3
+    courier.dhl.cache_ttl: 3600
+    courier.dhl.rate_limit: 300
+
+    # UPS configuration
+    courier.ups.api_url: '%env(UPS_API_URL)%'
+    courier.ups.client_id: '%env(UPS_CLIENT_ID)%'
+    courier.ups.client_secret: '%env(UPS_CLIENT_SECRET)%'
+    courier.ups.account_number: '%env(UPS_ACCOUNT_NUMBER)%'
+    courier.ups.sandbox: '%env(bool:UPS_SANDBOX)%'
+    courier.ups.timeout: 40
+    courier.ups.retry_attempts: 3
+    courier.ups.cache_ttl: 3600
+    courier.ups.rate_limit: 400
+
+    # DPD configuration
+    courier.dpd.api_url: '%env(DPD_API_URL)%'
+    courier.dpd.username: '%env(DPD_USERNAME)%'
+    courier.dpd.password: '%env(DPD_PASSWORD)%'
+    courier.dpd.depot_number: '%env(DPD_DEPOT_NUMBER)%'
+    courier.dpd.sandbox: '%env(bool:DPD_SANDBOX)%'
+    courier.dpd.timeout: 35
+    courier.dpd.retry_attempts: 3
+    courier.dpd.cache_ttl: 3600
+    courier.dpd.rate_limit: 250
+
+    # FedEx configuration
+    courier.fedex.api_url: '%env(FEDEX_API_URL)%'
+    courier.fedex.client_id: '%env(FEDEX_CLIENT_ID)%'
+    courier.fedex.client_secret: '%env(FEDEX_CLIENT_SECRET)%'
+    courier.fedex.account_number: '%env(FEDEX_ACCOUNT_NUMBER)%'
+    courier.fedex.meter_number: '%env(FEDEX_METER_NUMBER)%'
+    courier.fedex.sandbox: '%env(bool:FEDEX_SANDBOX)%'
+    courier.fedex.timeout: 50
+    courier.fedex.retry_attempts: 3
+    courier.fedex.cache_ttl: 3600
+    courier.fedex.rate_limit: 200
+
+    # MEEST configuration (existing)
+    courier.meest.api_url: '%env(MEEST_API_URL)%'
+    courier.meest.username: '%env(MEEST_USERNAME)%'
+    courier.meest.password: '%env(MEEST_PASSWORD)%'
+    courier.meest.webhook_secret: '%env(MEEST_WEBHOOK_SECRET)%'
+    courier.meest.timeout: 35
+    courier.meest.retry_attempts: 3
+    courier.meest.cache_ttl: 1800
+    courier.meest.rate_limit: 300
+
+    # Additional Polish couriers
+    courier.gls.api_url: '%env(GLS_API_URL)%'
+    courier.gls.username: '%env(GLS_USERNAME)%'
+    courier.gls.password: '%env(GLS_PASSWORD)%'
+    courier.gls.customer_id: '%env(GLS_CUSTOMER_ID)%'
+    courier.gls.sandbox: '%env(bool:GLS_SANDBOX)%'
+
+    courier.poczta_polska.api_url: '%env(POCZTA_POLSKA_API_URL)%'
+    courier.poczta_polska.api_key: '%env(POCZTA_POLSKA_API_KEY)%'
+    courier.poczta_polska.customer_id: '%env(POCZTA_POLSKA_CUSTOMER_ID)%'
+
+    courier.orlen_paczka.api_url: '%env(ORLEN_PACZKA_API_URL)%'
+    courier.orlen_paczka.api_key: '%env(ORLEN_PACZKA_API_KEY)%'
+    courier.orlen_paczka.customer_id: '%env(ORLEN_PACZKA_CUSTOMER_ID)%'
+
+    courier.pocztex.api_url: '%env(POCZTEX_API_URL)%'
+    courier.pocztex.api_key: '%env(POCZTEX_API_KEY)%'
+    courier.pocztex.customer_id: '%env(POCZTEX_CUSTOMER_ID)%'
+
+    # Express couriers
+    courier.ambro.api_url: '%env(AMBRO_API_URL)%'
+    courier.ambro.api_key: '%env(AMBRO_API_KEY)%'
+    courier.ambro.customer_id: '%env(AMBRO_CUSTOMER_ID)%'
+
+    courier.pwr.api_url: '%env(PWR_API_URL)%'
+    courier.pwr.api_key: '%env(PWR_API_KEY)%'
+    courier.pwr.customer_id: '%env(PWR_CUSTOMER_ID)%'
+
+    courier.k_ex.api_url: '%env(KEX_API_URL)%'
+    courier.k_ex.username: '%env(KEX_USERNAME)%'
+    courier.k_ex.password: '%env(KEX_PASSWORD)%'
+
+    # International additions
+    courier.tnt.api_url: '%env(TNT_API_URL)%'
+    courier.tnt.username: '%env(TNT_USERNAME)%'
+    courier.tnt.password: '%env(TNT_PASSWORD)%'
+    courier.tnt.account_number: '%env(TNT_ACCOUNT_NUMBER)%'
+
+    # European networks
+    courier.hermes.api_url: '%env(HERMES_API_URL)%'
+    courier.hermes.api_key: '%env(HERMES_API_KEY)%'
+    courier.hermes.partner_id: '%env(HERMES_PARTNER_ID)%'
+
+    courier.mondial_relay.api_url: '%env(MONDIAL_RELAY_API_URL)%'
+    courier.mondial_relay.api_key: '%env(MONDIAL_RELAY_API_KEY)%'
+    courier.mondial_relay.partner_id: '%env(MONDIAL_RELAY_PARTNER_ID)%'
+
+    # Logistics companies
+    courier.raben.api_url: '%env(RABEN_API_URL)%'
+    courier.raben.username: '%env(RABEN_USERNAME)%'
+    courier.raben.password: '%env(RABEN_PASSWORD)%'
+    courier.raben.customer_code: '%env(RABEN_CUSTOMER_CODE)%'
+
+    courier.schenker.api_url: '%env(SCHENKER_API_URL)%'
+    courier.schenker.username: '%env(SCHENKER_USERNAME)%'
+    courier.schenker.password: '%env(SCHENKER_PASSWORD)%'
+    courier.schenker.customer_number: '%env(SCHENKER_CUSTOMER_NUMBER)%'
+
+    courier.dsv.api_url: '%env(DSV_API_URL)%'
+    courier.dsv.api_key: '%env(DSV_API_KEY)%'
+    courier.dsv.customer_number: '%env(DSV_CUSTOMER_NUMBER)%'
+
+    # Rate comparison settings
+    courier.rate_comparison.max_concurrent: 10
+    courier.rate_comparison.timeout: 15
+    courier.rate_comparison.cache_duration: 300
+    courier.rate_comparison.default_criteria: 'cheapest'
+
+    # Webhook configuration
+    courier.webhooks.enabled: true
+    courier.webhooks.base_url: '%env(APP_URL)%'
+    courier.webhooks.signature_header: 'X-Courier-Signature'
+    courier.webhooks.verify_ssl: true
+
+# Temporary disabled for migration
+when@false:
+  services:
+    # Courier Service Factory - Enhanced with all 22+ couriers
+    App\Courier\Factory\CourierServiceFactory:
+        arguments:
+            $container: '@service_container'
+            $logger: '@logger'
+            $courierConfigurations:
+                # Primary Polish couriers
+                inpost:
+                    api_url: '%courier.inpost.api_url%'
+                    client_id: '%courier.inpost.client_id%'
+                    client_secret: '%courier.inpost.client_secret%'
+                    organization_id: '%courier.inpost.organization_id%'
+                    sandbox: '%courier.inpost.sandbox%'
+                dpd:
+                    api_url: '%courier.dpd.api_url%'
+                    username: '%courier.dpd.username%'
+                    password: '%courier.dpd.password%'
+                    depot_number: '%courier.dpd.depot_number%'
+                    sandbox: '%courier.dpd.sandbox%'
+                gls:
+                    api_url: '%courier.gls.api_url%'
+                    username: '%courier.gls.username%'
+                    password: '%courier.gls.password%'
+                    customer_id: '%courier.gls.customer_id%'
+                poczta_polska:
+                    api_url: '%courier.poczta_polska.api_url%'
+                    api_key: '%courier.poczta_polska.api_key%'
+                    customer_id: '%courier.poczta_polska.customer_id%'
+                orlen_paczka:
+                    api_url: '%courier.orlen_paczka.api_url%'
+                    api_key: '%courier.orlen_paczka.api_key%'
+                    customer_id: '%courier.orlen_paczka.customer_id%'
+                pocztex:
+                    api_url: '%courier.pocztex.api_url%'
+                    api_key: '%courier.pocztex.api_key%'
+                    customer_id: '%courier.pocztex.customer_id%'
+
+                # International express
+                dhl:
+                    api_url: '%courier.dhl.api_url%'
+                    account_number: '%courier.dhl.account_number%'
+                    username: '%courier.dhl.username%'
+                    password: '%courier.dhl.password%'
+                    sandbox: '%courier.dhl.sandbox%'
+                ups:
+                    api_url: '%courier.ups.api_url%'
+                    client_id: '%courier.ups.client_id%'
+                    client_secret: '%courier.ups.client_secret%'
+                    account_number: '%courier.ups.account_number%'
+                    sandbox: '%courier.ups.sandbox%'
+                fedex:
+                    api_url: '%courier.fedex.api_url%'
+                    client_id: '%courier.fedex.client_id%'
+                    client_secret: '%courier.fedex.client_secret%'
+                    account_number: '%courier.fedex.account_number%'
+                    meter_number: '%courier.fedex.meter_number%'
+                    sandbox: '%courier.fedex.sandbox%'
+                tnt:
+                    api_url: '%courier.tnt.api_url%'
+                    username: '%courier.tnt.username%'
+                    password: '%courier.tnt.password%'
+                    account_number: '%courier.tnt.account_number%'
+
+                # Regional & Express
+                meest:
+                    api_url: '%courier.meest.api_url%'
+                    username: '%courier.meest.username%'
+                    password: '%courier.meest.password%'
+                    webhook_secret: '%courier.meest.webhook_secret%'
+                ambro:
+                    api_url: '%courier.ambro.api_url%'
+                    api_key: '%courier.ambro.api_key%'
+                    customer_id: '%courier.ambro.customer_id%'
+                pwr:
+                    api_url: '%courier.pwr.api_url%'
+                    api_key: '%courier.pwr.api_key%'
+                    customer_id: '%courier.pwr.customer_id%'
+                k_ex:
+                    api_url: '%courier.k_ex.api_url%'
+                    username: '%courier.k_ex.username%'
+                    password: '%courier.k_ex.password%'
+
+                # European networks
+                hermes:
+                    api_url: '%courier.hermes.api_url%'
+                    api_key: '%courier.hermes.api_key%'
+                    partner_id: '%courier.hermes.partner_id%'
+                mondial_relay:
+                    api_url: '%courier.mondial_relay.api_url%'
+                    api_key: '%courier.mondial_relay.api_key%'
+                    partner_id: '%courier.mondial_relay.partner_id%'
+
+                # Logistics
+                raben:
+                    api_url: '%courier.raben.api_url%'
+                    username: '%courier.raben.username%'
+                    password: '%courier.raben.password%'
+                    customer_code: '%courier.raben.customer_code%'
+                schenker:
+                    api_url: '%courier.schenker.api_url%'
+                    username: '%courier.schenker.username%'
+                    password: '%courier.schenker.password%'
+                    customer_number: '%courier.schenker.customer_number%'
+                dsv:
+                    api_url: '%courier.dsv.api_url%'
+                    api_key: '%courier.dsv.api_key%'
+                    customer_number: '%courier.dsv.customer_number%'
+        tags: ['monolog.logger']
+
+    # Enhanced Courier Manager Service
+    App\Courier\Service\CourierManagerService:
+        arguments:
+            $courierFactory: '@App\Courier\Factory\CourierServiceFactory'
+            $logger: '@logger'
+            $eventDispatcher: '@event_dispatcher'
+            $courierPriorities: '%courier.preferred_order%'
+            $courierSettings:
+                max_concurrent: '%courier.max_concurrent_requests%'
+                default_timeout: '%courier.default_timeout%'
+                rate_comparison:
+                    timeout: '%courier.rate_comparison.timeout%'
+                    cache_duration: '%courier.rate_comparison.cache_duration%'
+                    default_criteria: '%courier.rate_comparison.default_criteria%'
+        tags: ['monolog.logger']
+
+    # Legacy Service Manager (for backward compatibility)
+    App\Courier\Service\CourierServiceManager:
+        arguments:
+            $courierFactory: '@App\Courier\Factory\CourierServiceFactory'
+            $logger: '@logger'
+            $configuration:
+                preferred_couriers: '%courier.preferred_order%'
+        tags: ['monolog.logger']
+
+    # Existing InPost API Client (maintain backward compatibility)
+    App\Domain\Courier\InPost\Service\InPostApiClient:
+        arguments:
+            $httpClient: '@http_client'
+            $apiUrl: '%courier.inpost.api_url%'
+            $token: '%courier.inpost.token%'
+            $organizationId: '%courier.inpost.organization_id%'
+
+    # Event Listeners for Courier Events
+    App\Courier\EventListener\CourierAnalyticsListener:
+        tags:
+            - { name: kernel.event_listener, event: courier.shipment.created, method: onShipmentCreated }
+            - { name: kernel.event_listener, event: courier.rates.compared, method: onRatesCompared }
+            - { name: kernel.event_listener, event: courier.selected, method: onCourierSelected }
+
+    # Aliases for easier access
+    courier.factory: '@App\Courier\Factory\CourierServiceFactory'
+    courier.manager: '@App\Courier\Service\CourierManagerService'
+    courier.legacy_manager: '@App\Courier\Service\CourierServiceManager'
+
+# Framework configuration
+framework:
+    cache:
+        pools:
+            courier.rates:
+                adapter: cache.adapter.redis
+                default_lifetime: '%courier.rate_comparison.cache_duration%'
+            courier.pickup_points:
+                adapter: cache.adapter.redis
+                default_lifetime: 1800
+            courier.tracking:
+                adapter: cache.adapter.redis
+                default_lifetime: 60
+            courier.labels:
+                adapter: cache.adapter.filesystem
+                default_lifetime: 86400

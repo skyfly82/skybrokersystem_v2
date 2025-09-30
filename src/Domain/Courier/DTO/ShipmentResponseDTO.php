@@ -6,30 +6,36 @@ namespace App\Domain\Courier\DTO;
 
 use DateTimeImmutable;
 
-class ShipmentResponseDTO
+/**
+ * Domain DTO for shipment responses
+ */
+readonly class ShipmentResponseDTO
 {
     public function __construct(
         public string $trackingNumber,
+        public string $shipmentId,
+        public string $status = 'pending',
         public ?string $labelUrl = null,
-        public float $cost = 0.0,
-        public string $currency = 'EUR',
-        public ?DateTimeImmutable $estimatedDelivery = null,
-        public string $shipmentId = '',
-        public string $status = 'pending'
-    ) {}
+        public ?float $totalCost = null,
+        public string $currency = 'PLN',
+        public ?string $estimatedDelivery = null,
+        public ?string $courierReference = null,
+        public array $additionalData = []
+    ) {
+    }
 
     public static function fromArray(array $data): self
     {
         return new self(
             trackingNumber: $data['trackingNumber'] ?? '',
-            labelUrl: $data['labelUrl'] ?? null,
-            cost: (float) ($data['cost'] ?? 0.0),
-            currency: $data['currency'] ?? 'EUR',
-            estimatedDelivery: isset($data['estimatedDelivery'])
-                ? new DateTimeImmutable($data['estimatedDelivery'])
-                : null,
             shipmentId: $data['shipmentId'] ?? '',
-            status: $data['status'] ?? 'pending'
+            status: $data['status'] ?? 'pending',
+            labelUrl: $data['labelUrl'] ?? null,
+            totalCost: isset($data['totalCost']) ? (float) $data['totalCost'] : null,
+            currency: $data['currency'] ?? 'PLN',
+            estimatedDelivery: $data['estimatedDelivery'] ?? null,
+            courierReference: $data['courierReference'] ?? null,
+            additionalData: $data['additionalData'] ?? []
         );
     }
 
@@ -40,9 +46,11 @@ class ShipmentResponseDTO
             'shipmentId' => $this->shipmentId,
             'status' => $this->status,
             'labelUrl' => $this->labelUrl,
-            'cost' => $this->cost,
+            'totalCost' => $this->totalCost,
             'currency' => $this->currency,
-            'estimatedDelivery' => $this->estimatedDelivery?->format('Y-m-d H:i:s')
+            'estimatedDelivery' => $this->estimatedDelivery,
+            'courierReference' => $this->courierReference,
+            'additionalData' => $this->additionalData
         ];
     }
 }

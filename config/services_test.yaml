@@ -1,0 +1,28 @@
+services:
+    # Make specific services public for testing
+    _defaults:
+        public: false
+
+    # DHL Integration Services - make public for testing
+    App\Courier\DHL\Service\DHLService:
+        public: true
+        arguments:
+            - '@http_client'
+            - '@App\Service\SecretsManagerService'
+            - '@App\Service\CourierSecretsService'
+            - '@logger'
+            - 'sandbox'
+
+    App\Courier\DHL\Service\DHLLabelService:
+        public: true
+
+    # Other courier services for testing
+    App\Service\CourierSecretsService:
+        public: true
+        arguments:
+            - '@App\Service\SecretsManagerService'
+
+    # Test environment specific configurations
+    test.client:
+        class: Symfony\Bundle\FrameworkBundle\Test\Client
+        public: true

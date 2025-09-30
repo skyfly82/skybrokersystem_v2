@@ -22,8 +22,8 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
-    
-    # InPost API Client
+
+    # InPost API Client (Legacy)
     App\Domain\Courier\InPost\Service\InPostApiClient:
         autowire: false
         arguments:
@@ -31,6 +31,124 @@ services:
             - '%env(INPOST_API_URL)%'
             - '%env(INPOST_TOKEN)%'
             - '%env(INPOST_ORGANIZATION_ID)%'
+
+    # New InPost Integration Services
+    App\Courier\InPost\Client\InPostClient:
+        arguments:
+            - '@http_client'
+            - '%env(APP_ENV)%' # 'test' for sandbox, 'prod' for production
+
+    App\Courier\InPost\Service\InPostService:
+        arguments:
+            - '@App\Courier\InPost\Client\InPostClient'
+            - '@App\Courier\InPost\Mapper\InPostShipmentMapper'
+
+    App\Courier\InPost\Adapter\InPostServiceAdapter:
+        arguments:
+            - '@App\Courier\InPost\Service\InPostService'
+            - '@App\Courier\InPost\Mapper\InPostShipmentMapper'
+            - '@logger'
+
+    # DPD Service
+    App\Courier\DPD\Service\DpdService:
+        arguments:
+            - '@http_client'
+            - '@App\Service\SecretsManagerService'
+            - '@App\Service\CourierSecretsService'
+            - '@logger'
+            - '%env(APP_ENV)%'
+
+    # Poczta Polska Service
+    App\Courier\PocztowaPolska\Service\PocztowaPolskaService:
+        arguments:
+            - '@http_client'
+            - '@App\Service\SecretsManagerService'
+            - '@App\Service\CourierSecretsService'
+            - '@logger'
+            - '%env(APP_ENV)%'
+
+    # GLS Service
+    App\Courier\GLS\Service\GlsService:
+        arguments:
+            - '@http_client'
+            - '@App\Service\SecretsManagerService'
+            - '@App\Service\CourierSecretsService'
+            - '@logger'
+            - '%env(APP_ENV)%'
+
+    # Orlen Paczka Service
+    App\Courier\OrlenPaczka\Service\OrlenPaczkaService:
+        arguments:
+            - '@http_client'
+            - '@App\Service\SecretsManagerService'
+            - '@App\Service\CourierSecretsService'
+            - '@logger'
+            - '%env(APP_ENV)%'
+
+    # Pocztex Service
+    App\Courier\Pocztex\Service\PocztexService:
+        arguments:
+            - '@http_client'
+            - '@App\Service\SecretsManagerService'
+            - '@App\Service\CourierSecretsService'
+            - '@logger'
+            - '%env(APP_ENV)%'
+
+    # UPS Service
+    App\Courier\UPS\Service\UpsService:
+        arguments:
+            - '@http_client'
+            - '@App\Service\SecretsManagerService'
+            - '@App\Service\CourierSecretsService'
+            - '@logger'
+            - '%env(APP_ENV)%'
+
+    # FedEx Service
+    App\Courier\FedEx\Service\FedExService:
+        arguments:
+            - '@http_client'
+            - '@App\Service\SecretsManagerService'
+            - '@App\Service\CourierSecretsService'
+            - '@logger'
+            - '%env(APP_ENV)%'
+
+    # TNT Service
+    App\Courier\TNT\Service\TntService:
+        arguments:
+            - '@http_client'
+            - '@App\Service\SecretsManagerService'
+            - '@App\Service\CourierSecretsService'
+            - '@logger'
+            - '%env(APP_ENV)%'
+
+    # Meest Service
+    App\Courier\Meest\Service\MeestService:
+        arguments:
+            - '@http_client'
+            - '@App\Service\SecretsManagerService'
+            - '@App\Service\CourierSecretsService'
+            - '@logger'
+            - '%env(APP_ENV)%'
+
+    # Ambro Service
+    App\Courier\Ambro\Service\AmbroService:
+        arguments:
+            - '@http_client'
+            - '@App\Service\SecretsManagerService'
+            - '@App\Service\CourierSecretsService'
+            - '@logger'
+            - '%env(APP_ENV)%'
+
+    # Bliska Paczka Service
+    App\Courier\BliskaPaczka\Service\BliskaPaczkaService:
+        arguments:
+            - '@http_client'
+            - '@App\Service\SecretsManagerService'
+            - '@App\Service\CourierSecretsService'
+            - '@logger'
+            - '%env(APP_ENV)%'
+        tags:
+            - { name: monolog.logger, channel: courier }
 
     # Security Services
     App\Security\SecurityLogger:
@@ -48,6 +166,44 @@ services:
             - '@cache.app'
             - '@logger'
             - '@App\Security\SecurityLogger'
+
+    # Courier Services Configuration
+    App\Courier\Service\CourierServiceFactory:
+        arguments:
+            - '@service_container'
+            - '@logger'
+
+    App\Courier\Service\CourierServiceManager:
+        arguments:
+            - '@App\Courier\Service\CourierServiceFactory'
+            - '@App\Repository\CourierConfigurationRepository'
+            - '@doctrine.orm.entity_manager'
+            - '@App\Domain\Courier\Service\CircuitBreakerService'
+            - '@event_dispatcher'
+            - '@validator'
+            - '@logger'
+
+
+    # DHL Services
+    App\Courier\DHL\Service\DHLService:
+        arguments:
+            - '@http_client'
+            - '@App\Service\SecretsManagerService'
+            - '@App\Service\CourierSecretsService'
+            - '@logger'
+            - '%env(APP_ENV)%'
+
+    # Circuit Breaker Service
+    App\Domain\Courier\Service\CircuitBreakerService:
+        arguments:
+            - '@cache.app'
+            - '@logger'
+
+    # Courier Secrets Service
+    App\Service\CourierSecretsService:
+        arguments:
+            - '@App\Service\SecretsManagerService'
+            - '@logger'
     
     App\Security\JWTManager:
         arguments:
@@ -296,17 +452,17 @@ services:
             - { name: 'monolog.logger', channel: 'meest' }
             - { name: 'courier.service', alias: 'meest' }
 
-    App\Controller\Api\MeestShipmentController:
-        arguments:
-            $shipmentService: '@App\Domain\Courier\Meest\Service\MeestShipmentService'
-            $trackingService: '@App\Domain\Courier\Meest\Service\MeestTrackingService'
-            $labelService: '@App\Domain\Courier\Meest\Service\MeestLabelService'
-            $repository: '@App\Domain\Courier\Meest\Repository\MeestShipmentRepository'
-            $validator: '@validator'
-            $logger: '@monolog.logger'
-        tags:
-            - { name: 'monolog.logger', channel: 'meest' }
-            - { name: 'controller.service_arguments' }
+    # App\Controller\Api\MeestShipmentController:
+    #     arguments:
+    #         $shipmentService: '@App\Domain\Courier\Meest\Service\MeestShipmentService'
+    #         $trackingService: '@App\Domain\Courier\Meest\Service\MeestTrackingService'
+    #         $labelService: '@App\Domain\Courier\Meest\Service\MeestLabelService'
+    #         $repository: '@App\Domain\Courier\Meest\Repository\MeestShipmentRepository'
+    #         $validator: '@validator'
+    #         $logger: '@monolog.logger'
+    #     tags:
+    #         - { name: 'monolog.logger', channel: 'meest' }
+    #         - { name: 'controller.service_arguments' }
 
     # AI/ML Enhanced MEEST Services
     App\Domain\Courier\Meest\Service\MeestAITrackingService:
@@ -341,14 +497,14 @@ services:
             - { name: 'monolog.logger', channel: 'meest_background' }
 
     # MEEST AI Tracking Controller
-    App\Controller\Api\MeestTrackingController:
-        arguments:
-            $aiTrackingService: '@App\Domain\Courier\Meest\Service\MeestAITrackingService'
-            $apiClient: '@App\Domain\Courier\Meest\Service\MeestApiClient'
-            $logger: '@monolog.logger'
-        tags:
-            - { name: 'monolog.logger', channel: 'meest_tracking_api' }
-            - { name: 'controller.service_arguments' }
+    # App\Controller\Api\MeestTrackingController:
+    #     arguments:
+    #         $aiTrackingService: '@App\Domain\Courier\Meest\Service\MeestAITrackingService'
+    #         $apiClient: '@App\Domain\Courier\Meest\Service\MeestApiClient'
+    #         $logger: '@monolog.logger'
+    #     tags:
+    #         - { name: 'monolog.logger', channel: 'meest_tracking_api' }
+    #         - { name: 'controller.service_arguments' }
 
     # MEEST Webhook Service
     App\Domain\Courier\Meest\Service\MeestWebhookService:
